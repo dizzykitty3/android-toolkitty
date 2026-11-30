@@ -4,10 +4,10 @@ A minimalist, hobby-driven toolkit app designed for Android developers.
 
 ## Screenshots
 
-<img width="200" alt="home_page" src="https://github.com/user-attachments/assets/dbde376a-699d-4b3a-85c8-10ca05349ed1" />
-<img width="200" alt="system_shortcuts" src="https://github.com/user-attachments/assets/0f30ca2e-68c3-470d-91f5-7dedbcaea8ae" />
-<img width="200" alt="search_page" src="https://github.com/user-attachments/assets/e1837065-def5-41b9-9129-a99f84946f26" />
-<img width="200" alt="compose_catalog" src="https://github.com/user-attachments/assets/27e6b8f3-a311-4300-afa9-cb5bda523b9d" />
+<img width="200" alt="home_page" src="docs/screenshots/1_light_home.png" />
+<img width="200" alt="system_shortcuts" src="docs/screenshots/2_light_system_shortcuts.png" />
+<img width="200" alt="search_page" src="docs/screenshots/3_dark_search_n_visit.png" />
+<img width="200" alt="compose_catalog" src="docs/screenshots/4_dark_compose_catalog.png" />
 
 ## Features
 
