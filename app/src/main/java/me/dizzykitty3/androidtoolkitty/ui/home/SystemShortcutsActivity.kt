@@ -30,6 +30,7 @@ import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.home.SystemShortcut
 import me.dizzykitty3.androidtoolkitty.home.SystemShortcutCategory
 import me.dizzykitty3.androidtoolkitty.home.availableSystemShortcuts
+import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsActionButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.LabelAndValueTextRow
@@ -51,7 +52,12 @@ class SystemShortcutsActivity : ComponentActivity() {
 
             BaseScreen(
                 title = R.string.system_shortcuts,
-                dynamicColor = state.dynamicColor
+                dynamicColor = state.dynamicColor,
+                actions = {
+                    SettingsActionButton {
+                        openScreen(SystemShortcutsCustomizeActivity::class.java)
+                    }
+                },
             ) {
                 SystemShortcutsComposable()
             }

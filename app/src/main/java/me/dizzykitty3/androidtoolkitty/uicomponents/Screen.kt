@@ -38,10 +38,11 @@ import me.dizzykitty3.androidtoolkitty.theme.AppTheme
 fun BaseScreen(
     @StringRes title: Int,
     dynamicColor: Boolean,
+    actions: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     BaseScaffold(dynamicColor = dynamicColor) {
-        Screen(screenTitle = stringResource(title), content = content)
+        Screen(screenTitle = stringResource(title), actions = actions, content = content)
     }
 }
 
@@ -104,7 +105,9 @@ fun Screen(
 
 @Composable
 fun Screen(
-    screenTitle: String = "", content: @Composable () -> Unit
+    screenTitle: String = "",
+    actions: @Composable () -> Unit = {},
+    content: @Composable () -> Unit
 ) {
     val screenPadding = dimensionResource(R.dimen.padding_screen)
 
@@ -112,7 +115,7 @@ fun Screen(
         Modifier.padding(start = screenPadding, end = screenPadding)
     ) {
         TopPadding()
-        TopBar(screenTitle)
+        TopBar(screenTitle, actions = actions)
         LazyColumn {
             item { content() }
             item { BottomPadding() }

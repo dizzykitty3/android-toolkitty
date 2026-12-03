@@ -40,11 +40,14 @@ import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.home.SearchComposable
+import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsActionButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.ClearInput
 import me.dizzykitty3.androidtoolkitty.uicomponents.ItalicText
 import me.dizzykitty3.androidtoolkitty.uicomponents.Section
+import me.dizzykitty3.androidtoolkitty.ui.settings.SearchSettingsActivity
+import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openURL
 import me.dizzykitty3.androidtoolkitty.utils.StringUtils.removeTrailingPeriod
 import me.dizzykitty3.androidtoolkitty.utils.URLUtils.addSuffix
@@ -68,7 +71,12 @@ class SearchActivity : ComponentActivity() {
             CompositionLocalProvider(LocalSettingsViewModel provides viewModel) {
                 BaseScreen(
                     title = R.string.search_and_visit,
-                    dynamicColor = state.dynamicColor
+                    dynamicColor = state.dynamicColor,
+                    actions = {
+                        SettingsActionButton {
+                            openScreen(SearchSettingsActivity::class.java)
+                        }
+                    },
                 ) {
                     Section(R.string.search) { SearchComposable() }
                     SectionSpacePadding()
