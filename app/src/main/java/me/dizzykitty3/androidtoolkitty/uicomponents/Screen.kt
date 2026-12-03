@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
@@ -136,7 +135,7 @@ fun TopBar(screenTitle: String = "", navController: NavHostController) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledIconButton(
-            shape = CircleShape,
+            shapes = IconButtonDefaults.shapes(),
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5F),
@@ -176,7 +175,7 @@ fun TopBar(screenTitle: String = "", actions: @Composable () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledIconButton(
-            shape = CircleShape,
+            shapes = IconButtonDefaults.shapes(),
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5F),

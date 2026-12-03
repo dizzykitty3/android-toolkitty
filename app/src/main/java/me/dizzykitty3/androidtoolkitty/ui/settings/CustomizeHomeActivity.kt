@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.Icons
@@ -30,9 +29,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -55,6 +51,7 @@ import me.dizzykitty3.androidtoolkitty.ui.home.HomeCardId
 import me.dizzykitty3.androidtoolkitty.ui.home.homeCardDefinitions
 import me.dizzykitty3.androidtoolkitty.ui.home.orderedHomeCards
 import me.dizzykitty3.androidtoolkitty.ui.home.visibleHomeCards
+import me.dizzykitty3.androidtoolkitty.uicomponents.ExpressiveChoiceGroup
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.CustomHideCardSettingSwitch
 import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsRow
@@ -92,28 +89,17 @@ private fun CustomizeHomeComposable() {
         val haptic = LocalHapticFeedback.current
 
         SpacerPadding()
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth(),
-            space = SegmentedButtonDefaults.BorderWidth,
-        ) {
-            listOf(
-                R.string.home_card_visibility,
-                R.string.home_card_order
-            ).forEachIndexed { index, label ->
-                SegmentedButton(
-                    selected = orderMode == (index == 1),
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        orderMode = index == 1
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                    colors = SegmentedButtonDefaults.colors()
-                        .copy(inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                ) {
-                    Text(stringResource(label))
-                }
-            }
-        }
+        ExpressiveChoiceGroup(
+            labels = listOf(
+                stringResource(R.string.home_card_visibility),
+                stringResource(R.string.home_card_order),
+            ),
+            selectedIndex = if (orderMode) 1 else 0,
+            onSelect = { index ->
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                orderMode = index == 1
+            },
+        )
         SpacerPadding()
         val cards = if (orderMode) state.visibleHomeCards() else state.orderedHomeCards()
         if (orderMode && cards.isEmpty()) {

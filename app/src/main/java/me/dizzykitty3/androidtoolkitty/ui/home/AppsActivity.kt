@@ -124,7 +124,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
     val savedSettings by vm.persistedSettings.collectAsStateWithLifecycle(initialValue = null)
     val preferences = savedSettings
     if (preferences == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoadingIndicator() }
         return
     }
     val context = LocalContext.current
@@ -167,7 +167,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         TopPadding()
         TopBar(stringResource(R.string.apps_title)) {
             Box {
-                FilledTonalButton(onClick = { filterMenuOpen = true }) {
+                FilledTonalButton(shapes = ButtonDefaults.shapes(), onClick = { filterMenuOpen = true }) {
                     Text(stringResource(filterLabels[filter]))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Icon(
@@ -192,7 +192,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                 }
             }
             Box {
-                IconButton(onClick = { sortMenuOpen = true }) {
+                IconButton(shapes = IconButtonDefaults.shapes(), onClick = { sortMenuOpen = true }) {
                     Icon(
                         Icons.AutoMirrored.Outlined.Sort,
                         contentDescription = stringResource(R.string.apps_sort_by, stringResource(sort.label)),
@@ -228,7 +228,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                 Text(stringResource(R.string.apps_load_failed))
                 FilledTonalButton(onClick = { reload++ }) { Text(stringResource(R.string.apps_retry)) }
             }
-            if (apps == null && !failed) item { CircularProgressIndicator() }
+            if (apps == null && !failed) item { AppLoadingIndicator() }
             if (apps != null && visible.isEmpty()) item { Text(stringResource(R.string.apps_empty)) }
             items(visible, key = { it.packageName }) { app ->
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceBright) {

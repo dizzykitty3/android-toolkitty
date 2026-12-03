@@ -6,7 +6,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowOutward
-import androidx.compose.material3.CircularProgressIndicator
+import me.dizzykitty3.androidtoolkitty.uicomponents.AppLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -73,7 +73,7 @@ internal fun SocialMediaProfile() {
     }
 
     if (isLoading) {
-        CircularProgressIndicator()
+        AppLoadingIndicator()
         return
     }
 

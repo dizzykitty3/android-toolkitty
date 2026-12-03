@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -14,7 +15,7 @@ import me.dizzykitty3.androidtoolkitty.R
 @Composable
 fun SettingsActionButton(onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
-    IconButton(onClick = {
+    IconButton(shapes = IconButtonDefaults.shapes(), onClick = {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         onClick()
     }) {

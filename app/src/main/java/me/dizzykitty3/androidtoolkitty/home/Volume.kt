@@ -1,32 +1,24 @@
 package me.dizzykitty3.androidtoolkitty.home
 
 import android.content.Intent
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.ui.home.VolumeActivity
+import me.dizzykitty3.androidtoolkitty.uicomponents.ExpressiveChoiceGroup
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseCard
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 import me.dizzykitty3.androidtoolkitty.utils.effectiveVolumeSlots
@@ -68,44 +60,32 @@ fun MediaVolume(onUnconfiguredSlot: (Int) -> Unit) {
             selectedVolumeIndex(view.context.mediaVolume, maxVolume, state.customVolumes)
     }
 
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier.fillMaxWidth(), space = SegmentedButtonDefaults.BorderWidth,
-    ) {
-        options.forEachIndexed { index, label ->
-            val description =
-                if (index == 0) label else stringResource(R.string.volume_slot_label, index, label)
-            SegmentedButton(
-                modifier = Modifier.semantics { contentDescription = description },
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    // Re-read the range at tap time in case the audio route changed.
-                    val currentMax = view.context.maxMediaVolumeIndex
-                    val currentSlots = effectiveVolumeSlots(state.customVolumes, currentMax)
-                    val step =
-                        if (index == 0) 0 else volumeSlotStep(currentSlots[index - 1], currentMax)
-                    if (step == null) {
-                        onUnconfiguredSlot(index - 1)
-                    } else {
-                        view.setVolume(step)
-                        selectedIndex = selectedVolumeIndex(
-                            view.context.mediaVolume,
-                            currentMax,
-                            state.customVolumes
-                        )
-                        vm.increaseVolumeButtonTapCount()
-                    }
-                },
-                selected = index == selectedIndex,
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = options.size,
-                ),
-                colors = SegmentedButtonDefaults.colors()
-                    .copy(inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            ) { Text(label) }
-        }
-    }
-
+    ExpressiveChoiceGroup(
+        labels = options,
+        selectedIndex = selectedIndex,
+        descriptions = options.mapIndexed { index, label ->
+            if (index == 0) label else stringResource(R.string.volume_slot_label, index, label)
+        },
+        onSelect = { index ->
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            // Re-read the range at tap time in case the audio route changed.
+            val currentMax = view.context.maxMediaVolumeIndex
+            val currentSlots = effectiveVolumeSlots(state.customVolumes, currentMax)
+            val step =
+                if (index == 0) 0 else volumeSlotStep(currentSlots[index - 1], currentMax)
+            if (step == null) {
+                onUnconfiguredSlot(index - 1)
+            } else {
+                view.setVolume(step)
+                selectedIndex = selectedVolumeIndex(
+                    view.context.mediaVolume,
+                    currentMax,
+                    state.customVolumes
+                )
+                vm.increaseVolumeButtonTapCount()
+            }
+        },
+    )
 }
 
 internal fun selectedVolumeIndex(volume: Int, maxVolume: Int, slots: List<Int?>): Int {
