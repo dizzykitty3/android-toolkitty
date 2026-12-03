@@ -123,4 +123,4 @@ fun BaseCard(
 
 @Composable
 private fun CardTitle(title: String) =
-    Text(text = title, style = MaterialTheme.typography.titleLarge)
+    Text(text = title, style = MaterialTheme.typography.titleLargeEmphasized)

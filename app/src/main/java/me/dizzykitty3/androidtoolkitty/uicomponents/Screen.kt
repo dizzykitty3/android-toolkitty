@@ -155,7 +155,7 @@ fun TopBar(screenTitle: String = "", navController: NavHostController) {
             Modifier.weight(1F), verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = screenTitle, style = MaterialTheme.typography.titleLarge
+                text = screenTitle, style = MaterialTheme.typography.titleLargeEmphasized
             )
         }
     }
@@ -195,7 +195,7 @@ fun TopBar(screenTitle: String = "", actions: @Composable () -> Unit = {}) {
             Modifier.weight(1F), verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = screenTitle, style = MaterialTheme.typography.titleLarge
+                text = screenTitle, style = MaterialTheme.typography.titleLargeEmphasized
             )
         }
         actions()
