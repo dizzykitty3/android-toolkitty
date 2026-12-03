@@ -19,7 +19,8 @@ fun YearProgress() {
     val context = LocalContext.current
     BaseCard(title = R.string.date_time_tools, icon = Icons.Outlined.HourglassTop,
         hasShowMore = true, onClick = { context.openScreen(DateTimeActivity::class.java) }) {
-        YearProgressIndicator()
-        Text(DateUtils.yearProgress.toProgress(stringResource(R.string.happy_new_year)))
+        val progress = DateUtils.yearProgress
+        YearProgressIndicator(progress)
+        Text(progress.toProgress(stringResource(R.string.happy_new_year)))
     }
 }

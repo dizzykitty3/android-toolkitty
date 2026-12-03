@@ -2,9 +2,10 @@ package me.dizzykitty3.androidtoolkitty.utils
 
 import androidx.annotation.StringRes
 import me.dizzykitty3.androidtoolkitty.R
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.temporal.ChronoUnit
+import java.time.ZonedDateTime
 import java.util.TimeZone
 
 object DateUtils {
@@ -21,17 +22,15 @@ object DateUtils {
     }
 
     val yearProgress: Float
-        get() = yearProgress(LocalDate.now())
+        get() = yearProgress(ZonedDateTime.now())
 
-    internal fun yearProgress(today: LocalDate): Float {
-        val daysPassed = daysFromStartOfYear(today)
-        val totalDaysInYear =
-            daysFromStartOfYear(LocalDate.of(today.year, 12, 31)) + 1
-        return daysPassed.toFloat() / totalDaysInYear.toFloat()
+    internal fun yearProgress(now: ZonedDateTime): Float {
+        val start = LocalDate.of(now.year, 1, 1).atStartOfDay(now.zone).toInstant()
+        val end = LocalDate.of(now.year + 1, 1, 1).atStartOfDay(now.zone).toInstant()
+        val elapsed = Duration.between(start, now.toInstant()).toNanos().toDouble()
+        val total = Duration.between(start, end).toNanos().toDouble()
+        return (elapsed / total).coerceIn(0.0, 1.0).toFloat()
     }
-
-    private fun daysFromStartOfYear(endDate: LocalDate): Long =
-        LocalDate.of(endDate.year, 1, 1).until(endDate, ChronoUnit.DAYS)
 
     fun Float.toProgress(happyNewYear: String): String =
         if (this == 0f) {

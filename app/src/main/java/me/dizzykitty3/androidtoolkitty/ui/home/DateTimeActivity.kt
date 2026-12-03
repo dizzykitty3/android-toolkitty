@@ -29,8 +29,9 @@ class DateTimeActivity : ComponentActivity() {
             val state by viewModel.settingsState.collectAsStateWithLifecycle()
             BaseScreen(title = R.string.date_time_tools, dynamicColor = state.dynamicColor) {
                 Section(R.string.year_progress) {
-                    YearProgressIndicator()
-                    Text(DateUtils.yearProgress.toProgress(stringResource(R.string.happy_new_year)))
+                    val progress = DateUtils.yearProgress
+                    YearProgressIndicator(progress)
+                    Text(progress.toProgress(stringResource(R.string.happy_new_year)))
                 }
                 SectionSpacePadding()
                 Section(R.string.unix_timestamp) {

@@ -6,6 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.time.LocalTime
 import java.util.TimeZone
 
@@ -44,20 +47,41 @@ class DateUtilsTest {
     }
 
     @Test
-    fun yearProgress_countsCompletedDaysAndResetsAtNewYear() {
-        assertEquals(0f, DateUtils.yearProgress(LocalDate.of(2023, 1, 1)), 0f)
-        assertEquals(1f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 1, 2)), 0.000001f)
-        assertEquals(364f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 12, 31)), 0.000001f)
-        assertEquals(0f, DateUtils.yearProgress(LocalDate.of(2024, 1, 1)), 0f)
+    fun yearProgress_matchesDayBoundariesAndResetsAtNewYear() {
+        assertEquals(0f, DateUtils.yearProgress(LocalDate.of(2023, 1, 1).atStartOfDay(ZoneOffset.UTC)), 0f)
+        assertEquals(1f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 1, 2).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(364f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 12, 31).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(0f, DateUtils.yearProgress(LocalDate.of(2024, 1, 1).atStartOfDay(ZoneOffset.UTC)), 0f)
     }
 
     @Test
     fun yearProgress_accountsForLeapDaysAndCenturyExceptions() {
-        assertEquals(59f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 3, 1)), 0.000001f)
-        assertEquals(59f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 2, 29)), 0.000001f)
-        assertEquals(60f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 3, 1)), 0.000001f)
-        assertEquals(365f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 12, 31)), 0.000001f)
-        assertEquals(60f / 366f, DateUtils.yearProgress(LocalDate.of(2000, 3, 1)), 0.000001f)
-        assertEquals(59f / 365f, DateUtils.yearProgress(LocalDate.of(2100, 3, 1)), 0.000001f)
+        assertEquals(59f / 365f, DateUtils.yearProgress(LocalDate.of(2023, 3, 1).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(59f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 2, 29).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(60f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 3, 1).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(365f / 366f, DateUtils.yearProgress(LocalDate.of(2024, 12, 31).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(60f / 366f, DateUtils.yearProgress(LocalDate.of(2000, 3, 1).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
+        assertEquals(59f / 365f, DateUtils.yearProgress(LocalDate.of(2100, 3, 1).atStartOfDay(ZoneOffset.UTC)), 0.000001f)
     }
+
+    @Test
+    fun yearProgress_includesTimeWithinTheDay() {
+        val noon = ZonedDateTime.of(2026, 12, 2, 12, 0, 0, 0, ZoneOffset.UTC)
+        assertEquals(335.5f / 365f, DateUtils.yearProgress(noon), 0.000001f)
+        assertEquals(0.5f / 365f, DateUtils.yearProgress(noon.withDayOfYear(1)), 0.000001f)
+    }
+
+    @Test
+    fun yearProgress_usesElapsedTimeAcrossDaylightSavingChanges() {
+        val now = ZonedDateTime.of(2024, 3, 11, 0, 0, 0, 0, ZoneId.of("America/New_York"))
+        assertEquals((70f * 24f - 1f) / (366f * 24f), DateUtils.yearProgress(now), 0.000001f)
+    }
+
+    @Test
+    fun yearProgress_usesLocalYearBoundaries() {
+        val localNewYear = ZonedDateTime.of(2026, 1, 1, 0, 0, 0, 0, ZoneId.of("Asia/Taipei"))
+        assertEquals(0f, DateUtils.yearProgress(localNewYear), 0f)
+        assertTrue(DateUtils.yearProgress(localNewYear.withZoneSameInstant(ZoneOffset.UTC)) > 0.99f)
+    }
+
 }
