@@ -21,8 +21,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
@@ -285,35 +288,96 @@ private fun AppDetails(app: InstalledApp, useGooglePlay: Boolean, onDismiss: () 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(app.name) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppIcon(app)
-                Text(app.packageName)
-                Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
-                Text(stringResource(R.string.apps_installed, date(app.installed)))
-                Text(stringResource(R.string.apps_updated, date(app.updated)))
-                Text(stringResource(R.string.apps_apk_size, size))
-                Text(stringResource(R.string.apps_size_note), style = MaterialTheme.typography.bodySmall)
-                FilledTonalButton(onClick = {
-                    context.getSystemService<ClipboardManager>()?.setPrimaryClip(
-                        ClipData.newPlainText("Package name", app.packageName)
-                    )
-                }) { Text(stringResource(R.string.apps_copy_package)) }
-                FilledTonalButton(onClick = {
-                    try {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", app.packageName, null)))
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        Toast.makeText(context, R.string.apps_details_unavailable, Toast.LENGTH_SHORT).show()
+                Text(
+                    app.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                )
+            }
+        },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SelectionContainer {
+                        Text(
+                            app.packageName,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            softWrap = true,
+                        )
                     }
-                }) { Text(stringResource(R.string.apps_system_details)) }
-                FilledTonalButton(onClick = {
-                    context.checkOnMarket(app.packageName, isGooglePlay = useGooglePlay)
-                }) {
-                    Text(stringResource(
-                        if (useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
-                    ))
+                    TextButton(onClick = {
+                        context.getSystemService<ClipboardManager>()?.setPrimaryClip(
+                            ClipData.newPlainText("Package name", app.packageName)
+                        )
+                    }) {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.apps_copy_package))
+                    }
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
+                        HorizontalDivider()
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.apps_installed, date(app.installed)))
+                            Text(stringResource(R.string.apps_updated, date(app.updated)))
+                        }
+                        HorizontalDivider()
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.apps_apk_size, size))
+                            Text(
+                                stringResource(R.string.apps_size_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilledTonalButton(
+                        shapes = ButtonDefaults.shapes(),
+                        onClick = {
+                            try {
+                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", app.packageName, null)))
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                Toast.makeText(context, R.string.apps_details_unavailable, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.apps_system_details))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Icon(Icons.Outlined.ArrowOutward, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    }
+                    FilledTonalButton(
+                        shapes = ButtonDefaults.shapes(),
+                        onClick = {
+                            context.checkOnMarket(app.packageName, isGooglePlay = useGooglePlay)
+                        },
+                    ) {
+                        Text(stringResource(
+                            if (useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
+                        ))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Icon(Icons.Outlined.ArrowOutward, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    }
                 }
             }
         },
