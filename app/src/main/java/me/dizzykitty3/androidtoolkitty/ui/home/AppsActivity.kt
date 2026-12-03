@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
@@ -167,11 +167,13 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         TopPadding()
         TopBar(stringResource(R.string.apps_title)) {
             Box {
-                IconButton(onClick = { filterMenuOpen = true }) {
+                FilledTonalButton(onClick = { filterMenuOpen = true }) {
+                    Text(stringResource(filterLabels[filter]))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Icon(
-                        Icons.Outlined.FilterList,
-                        contentDescription = stringResource(R.string.apps_filter_by, stringResource(filterLabels[filter])),
-                        tint = if (filter == 0) LocalContentColor.current else MaterialTheme.colorScheme.primary,
+                        Icons.Outlined.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
                     )
                 }
                 DropdownMenu(expanded = filterMenuOpen, onDismissRequest = { filterMenuOpen = false }) {
