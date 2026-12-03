@@ -217,7 +217,9 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                 }
             }
         }
-        OutlinedTextField(
+        TextField(
+            shape = TextFieldDefaults.roundedShape,
+            colors = TextFieldDefaults.tonalColors(),
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),

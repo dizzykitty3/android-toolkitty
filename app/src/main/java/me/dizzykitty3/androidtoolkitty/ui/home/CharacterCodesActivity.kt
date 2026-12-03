@@ -7,7 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,7 +62,9 @@ private fun ASCII() {
     var stringToASCII by remember { mutableStateOf("") }
     var toASCIIResult by remember { mutableStateOf("") }
 
-    OutlinedTextField(
+    TextField(
+        shape = TextFieldDefaults.roundedShape,
+        colors = TextFieldDefaults.tonalColors(),
         value = stringToASCII,
         onValueChange = { stringToASCII = it },
         label = { Text(stringResource(R.string.character)) },

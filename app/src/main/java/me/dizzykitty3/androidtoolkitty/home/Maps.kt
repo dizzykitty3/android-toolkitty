@@ -9,7 +9,8 @@ import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,7 +64,9 @@ fun Maps() {
             }
         }
 
-        OutlinedTextField(
+        TextField(
+            shape = TextFieldDefaults.roundedShape,
+            colors = TextFieldDefaults.tonalColors(),
             value = latitude,
             onValueChange = { input ->
                 val sanitizedInput = sanitizeCoordinateInput(input)
@@ -108,7 +111,9 @@ fun Maps() {
             }
         }
 
-        OutlinedTextField(
+        TextField(
+            shape = TextFieldDefaults.roundedShape,
+            colors = TextFieldDefaults.tonalColors(),
             value = longitude,
             onValueChange = { input ->
                 val sanitizedInput = sanitizeCoordinateInput(input)

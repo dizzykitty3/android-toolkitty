@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -357,6 +358,8 @@ private fun ExpandableList(
                         ) {
                             if (editingIndex == index) {
                                 TextField(
+                                    shape = TextFieldDefaults.roundedShape,
+                                    colors = TextFieldDefaults.tonalColors(),
                                     value = editingText[index],
                                     onValueChange = { editingText[index] = it },
                                     modifier = Modifier.weight(1F),
