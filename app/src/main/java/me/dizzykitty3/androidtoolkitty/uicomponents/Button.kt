@@ -6,7 +6,15 @@ import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.ArrowOutward
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -23,12 +31,24 @@ fun SystemShortcutButton(
     val view = LocalView.current
     val haptic = LocalHapticFeedback.current
 
-    TextButton({
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        view.context.openSystemShortcut(shortcutType)
-    }) {
+    ListItem(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            view.context.openSystemShortcut(shortcutType)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .heightIn(min = 56.dp),
+        shapes = ListItemDefaults.shapes(shape = MaterialTheme.shapes.medium),
+        colors = ListItemDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        trailingContent = {
+            Icon(Icons.Outlined.ArrowOutward, contentDescription = null)
+        },
+    ) {
         Text(stringResource(text))
-
     }
 }
 
