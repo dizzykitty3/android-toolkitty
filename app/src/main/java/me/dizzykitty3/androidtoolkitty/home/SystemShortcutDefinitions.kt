@@ -6,6 +6,7 @@ import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.S_ABOUT_PHONE
 import me.dizzykitty3.androidtoolkitty.S_ACCESSIBILITY
 import me.dizzykitty3.androidtoolkitty.S_ACCOUNTS
+import me.dizzykitty3.androidtoolkitty.S_ALL_FILES_ACCESS
 import me.dizzykitty3.androidtoolkitty.S_ALARMS
 import me.dizzykitty3.androidtoolkitty.S_APP_NOTIFICATIONS
 import me.dizzykitty3.androidtoolkitty.S_AUTO_ROTATE
@@ -83,6 +84,10 @@ val systemShortcutDefinitions = listOf(
         S_MEDIA_MANAGEMENT,
         R.string.media_management, SystemShortcutCategory.PERMISSIONS
     ) { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S },
+    SystemShortcut(
+        S_ALL_FILES_ACCESS,
+        R.string.all_files_access, SystemShortcutCategory.PERMISSIONS
+    ) { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R },
     SystemShortcut(S_USAGE_ACCESS, R.string.usage_access_permission, SystemShortcutCategory.PERMISSIONS),
     SystemShortcut(S_OVERLAY, R.string.overlay_permission, SystemShortcutCategory.PERMISSIONS),
     SystemShortcut(S_MODIFY_SYSTEM, R.string.modify_system, SystemShortcutCategory.PERMISSIONS),

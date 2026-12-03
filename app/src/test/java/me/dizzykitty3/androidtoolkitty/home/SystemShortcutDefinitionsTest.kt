@@ -1,6 +1,7 @@
 package me.dizzykitty3.androidtoolkitty.home
 
 import android.content.Context
+import me.dizzykitty3.androidtoolkitty.S_ALL_FILES_ACCESS
 import me.dizzykitty3.androidtoolkitty.S_ALARMS
 import me.dizzykitty3.androidtoolkitty.S_APP_NOTIFICATIONS
 import me.dizzykitty3.androidtoolkitty.S_AUTO_ROTATE
@@ -29,7 +30,7 @@ class SystemShortcutDefinitionsTest {
     fun android71_hidesShortcutsIntroducedAfterItsRelease() {
         assertUnavailableShortcuts(
             S_UNKNOWN_APPS, S_SEARCH_SETTINGS, S_AUTO_ROTATE,
-            S_ALARMS, S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS,
+            S_ALARMS, S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS, S_ALL_FILES_ACCESS,
         )
     }
 
@@ -38,13 +39,19 @@ class SystemShortcutDefinitionsTest {
     fun android8Through9_exposesUnknownAppShortcutsButNotNewerShortcuts() {
         assertUnavailableShortcuts(
             S_SEARCH_SETTINGS, S_AUTO_ROTATE, S_ALARMS,
-            S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS,
+            S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS, S_ALL_FILES_ACCESS,
         )
     }
 
     @Test
-    @Config(sdk = [29, 30])
-    fun android10And11_exposeSearchShortcutsButNotNewerShortcuts() {
+    @Config(sdk = [29])
+    fun android10_hidesAllFilesAccessAndNewerShortcuts() {
+        assertUnavailableShortcuts(S_ALL_FILES_ACCESS, S_AUTO_ROTATE, S_ALARMS, S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS)
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun android11_exposesAllFilesAccessButNotNewerShortcuts() {
         assertUnavailableShortcuts(S_AUTO_ROTATE, S_ALARMS, S_MEDIA_MANAGEMENT, S_APP_NOTIFICATIONS)
     }
 

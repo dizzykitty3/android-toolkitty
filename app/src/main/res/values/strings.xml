@@ -168,6 +168,7 @@
     <string name="caption_preferences">Caption preferences</string>
     <string name="auto_set_time_is_off_tip">Set Time Automatically is OFF. May experience some unexpected behavior.
     </string>
+    <string name="all_files_access">All files access</string>
     <string name="usage_access_permission">App usage data</string>
     <string name="overlay_permission">Display over other apps</string>
     <string name="modify_system">Modify system settings</string>

@@ -8,6 +8,7 @@ import android.provider.Settings
 import me.dizzykitty3.androidtoolkitty.S_ABOUT_PHONE
 import me.dizzykitty3.androidtoolkitty.S_ACCESSIBILITY
 import me.dizzykitty3.androidtoolkitty.S_ACCOUNTS
+import me.dizzykitty3.androidtoolkitty.S_ALL_FILES_ACCESS
 import me.dizzykitty3.androidtoolkitty.S_ALARMS
 import me.dizzykitty3.androidtoolkitty.S_APP_NOTIFICATIONS
 import me.dizzykitty3.androidtoolkitty.S_AUTO_ROTATE
@@ -45,6 +46,10 @@ fun systemShortcutIntent(shortcutType: String): Intent? = when (shortcutType) {
     S_DEFAULT_APPS -> Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
     S_BATTERY_OPTIMIZATION -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     S_CAPTION -> Intent(Settings.ACTION_CAPTIONING_SETTINGS)
+    S_ALL_FILES_ACCESS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+    } else null
+
     S_USAGE_ACCESS -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
     S_OVERLAY -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
     S_MODIFY_SYSTEM -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
