@@ -40,6 +40,7 @@ class SettingsRepository @Inject constructor(
     private object PreferenceKeys {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val AUTO_CLEAR_CLIPBOARD = booleanPreferencesKey("auto_clear_clipboard")
+        val USE_GOOGLE_PLAY = booleanPreferencesKey("use_google_play")
         val SEARCH_ENGINE = stringPreferencesKey("search_engine")
         val VIDEO_SEARCH_ENGINE = stringPreferencesKey("video_search_engine")
 
@@ -66,6 +67,7 @@ class SettingsRepository @Inject constructor(
             dynamicColor = preferences[PreferenceKeys.DYNAMIC_COLOR] ?: defaults.dynamicColor,
             autoClearClipboard = preferences[PreferenceKeys.AUTO_CLEAR_CLIPBOARD]
                 ?: defaults.autoClearClipboard,
+            useGooglePlay = preferences[PreferenceKeys.USE_GOOGLE_PLAY] ?: defaults.useGooglePlay,
             searchEngine = preferences[PreferenceKeys.SEARCH_ENGINE]
                 ?.let(SearchEngine::fromStoredName)
                 ?: defaults.searchEngine,
@@ -136,6 +138,9 @@ class SettingsRepository @Inject constructor(
 
     suspend fun toggleAutoClearClipboard(enabled: Boolean) =
         setPreference(PreferenceKeys.AUTO_CLEAR_CLIPBOARD, enabled)
+
+    suspend fun setUseGooglePlay(enabled: Boolean) =
+        setPreference(PreferenceKeys.USE_GOOGLE_PLAY, enabled)
 
     suspend fun setSearchEngine(engine: SearchEngine) =
         setPreference(PreferenceKeys.SEARCH_ENGINE, engine.name)
@@ -214,6 +219,7 @@ data class UserSettings(
     val wheelOfFortuneItems: String?,
     val shownItemStates: Map<String, Boolean>,
     val homeCardOrder: List<String> = emptyList(),
+    val useGooglePlay: Boolean = true,
     val appsFilter: Int = 0,
     val appsSort: String = "NAME",
 ) {

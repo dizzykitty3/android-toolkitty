@@ -62,6 +62,10 @@ class SettingsViewModel @Inject constructor(
         updateSettings { toggleAutoClearClipboard(enabled) }
     }
 
+    fun setUseGooglePlay(enabled: Boolean) {
+        updateSettings { setUseGooglePlay(enabled) }
+    }
+
     fun setSearchEngine(engine: SearchEngine) {
         updateSettings { setSearchEngine(engine) }
     }

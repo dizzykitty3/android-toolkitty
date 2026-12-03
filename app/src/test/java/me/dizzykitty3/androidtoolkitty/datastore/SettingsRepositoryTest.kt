@@ -23,6 +23,20 @@ import java.io.File
 class SettingsRepositoryTest {
 
     @Test
+    fun appStore_defaultsToGooglePlayAndPersistsSelection() = runTest {
+        val file = newPreferencesFile()
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+        val repository = SettingsRepository(store)
+
+        assertEquals(true, repository.settingsFlow.first().useGooglePlay)
+        repository.setUseGooglePlay(false)
+        assertEquals(false, SettingsRepository(store).settingsFlow.first().useGooglePlay)
+        repository.setUseGooglePlay(true)
+        assertEquals(true, repository.settingsFlow.first().useGooglePlay)
+    }
+
+
+    @Test
     fun homeCardOrder_movesUseLatestVisibilityAfterHidingAndShowingNeighbours() = runTest {
         val file = newPreferencesFile()
         val repository =

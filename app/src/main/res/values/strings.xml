@@ -137,6 +137,7 @@
     </string>
     <string name="check_app_on_market">Find apps</string>
     <string name="package_name_or_search">Package name or search term</string>
+    <string name="app_store">App store</string>
     <string name="open_on_google_play">Google Play</string>
     <string name="open_on_other_markets">Other app stores</string>
     <string name="youtube_serach">YouTube (Search)</string>

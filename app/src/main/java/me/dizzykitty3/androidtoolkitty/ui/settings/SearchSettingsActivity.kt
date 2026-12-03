@@ -85,6 +85,20 @@ private fun SearchSettings() {
     }
 
     SectionSpacePadding()
+    SettingsSection(R.string.app_store, selectable = true) {
+        SettingsRadioRow(
+            title = R.string.open_on_google_play,
+            isSelected = state.useGooglePlay,
+            onClick = { viewModel.setUseGooglePlay(true) },
+        )
+        SettingsRadioRow(
+            title = R.string.open_on_other_markets,
+            isSelected = !state.useGooglePlay,
+            onClick = { viewModel.setUseGooglePlay(false) },
+        )
+    }
+
+    SectionSpacePadding()
     SettingsSection(R.string.search_preferences) {
         CustomSwitchRow(
             title = R.string.remember_last_search,

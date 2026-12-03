@@ -1,9 +1,6 @@
 package me.dizzykitty3.androidtoolkitty.ui.home
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -30,7 +27,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
-import me.dizzykitty3.androidtoolkitty.uicomponents.ButtonDivider
 import me.dizzykitty3.androidtoolkitty.uicomponents.ClearInput
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.checkOnMarket
 
@@ -42,9 +38,9 @@ internal fun CheckAppOnMarket() {
     val focus = LocalFocusManager.current
     val haptic = LocalHapticFeedback.current
     var packageName by remember { mutableStateOf("") }
-    val checkMarket = { isGooglePlay: Boolean ->
+    val checkMarket = {
         focus.clearFocus()
-        view.context.checkOnMarket(packageName, isGooglePlay)
+        view.context.checkOnMarket(packageName, state.useGooglePlay)
     }
 
     LaunchedEffect(state.typingContents) {
@@ -63,7 +59,7 @@ internal fun CheckAppOnMarket() {
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(
-            onDone = { checkMarket(true) }
+            onDone = { checkMarket() }
         ),
         trailingIcon = {
             ClearInput(packageName) {
@@ -74,34 +70,18 @@ internal fun CheckAppOnMarket() {
         }
     )
 
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton({
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            checkMarket(true)
-        }) {
-            Text(stringResource(R.string.open_on_google_play))
-            Icon(
-                imageVector = Icons.Outlined.ArrowOutward,
-                contentDescription = stringResource(R.string.check_app_on_market),
-                modifier = Modifier.align(Alignment.CenterVertically),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-            )
-        }
-        ButtonDivider()
-        TextButton({
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            checkMarket(false)
-        }) {
-            Text(stringResource(R.string.open_on_other_markets))
-            Icon(
-                imageVector = Icons.Outlined.ArrowOutward,
-                contentDescription = stringResource(R.string.open_on_other_markets),
-                modifier = Modifier.align(Alignment.CenterVertically),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-            )
-        }
+    TextButton({
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        checkMarket()
+    }) {
+        Text(stringResource(
+            if (state.useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
+        ))
+        Icon(
+            imageVector = Icons.Outlined.ArrowOutward,
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.CenterVertically),
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
+        )
     }
 }

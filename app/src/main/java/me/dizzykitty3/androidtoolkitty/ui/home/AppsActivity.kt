@@ -258,7 +258,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         }
     }
     apps?.firstOrNull { it.packageName == selectedPackage }?.let { app ->
-        AppDetails(app) { selectedPackage = null }
+        AppDetails(app, useGooglePlay = preferences.useGooglePlay) { selectedPackage = null }
     }
 }
 
@@ -276,7 +276,7 @@ private fun AppIcon(app: InstalledApp) {
 }
 
 @Composable
-private fun AppDetails(app: InstalledApp, onDismiss: () -> Unit) {
+private fun AppDetails(app: InstalledApp, useGooglePlay: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val unknown = stringResource(R.string.apps_unavailable)
     val size = app.apkBytes?.let { Formatter.formatFileSize(context, it) } ?: unknown
@@ -309,8 +309,12 @@ private fun AppDetails(app: InstalledApp, onDismiss: () -> Unit) {
                     }
                 }) { Text(stringResource(R.string.apps_system_details)) }
                 FilledTonalButton(onClick = {
-                    context.checkOnMarket(app.packageName, isGooglePlay = true)
-                }) { Text(stringResource(R.string.open_on_google_play)) }
+                    context.checkOnMarket(app.packageName, isGooglePlay = useGooglePlay)
+                }) {
+                    Text(stringResource(
+                        if (useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
+                    ))
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
