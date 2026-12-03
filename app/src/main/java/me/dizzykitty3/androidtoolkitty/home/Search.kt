@@ -2,27 +2,26 @@ package me.dizzykitty3.androidtoolkitty.home
 
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import me.dizzykitty3.androidtoolkitty.uicomponents.SearchActionButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +35,6 @@ import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.ui.home.SearchActivity
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseCard
-import me.dizzykitty3.androidtoolkitty.uicomponents.ButtonDivider
 import me.dizzykitty3.androidtoolkitty.uicomponents.ClearInput
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openSearch
@@ -80,7 +78,9 @@ internal fun SearchComposable() {
         }
     }
 
-    OutlinedTextField(
+    TextField(
+        shape = TextFieldDefaults.roundedShape,
+        colors = TextFieldDefaults.tonalColors(),
         value = searchQuery,
         onValueChange = {
             searchQuery = it
@@ -102,36 +102,24 @@ internal fun SearchComposable() {
         },
     )
 
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically
+    Spacer(Modifier.height(8.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TextButton({
+        SearchActionButton(label = stringResource(R.string.search)) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             performSearch()
-        }) {
-            Text(stringResource(R.string.search))
-            Icon(
-                imageVector = Icons.Outlined.ArrowOutward,
-                contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterVertically),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-            )
         }
-        ButtonDivider()
-        TextButton({
+        SearchActionButton(
+            label = stringResource(videoSearchButtonLabel(state.videoSearchEngine)),
+            primary = false,
+        ) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             performVideoSearch()
-        }) {
-            Text(stringResource(videoSearchButtonLabel(state.videoSearchEngine)))
-            Icon(
-                imageVector = Icons.Outlined.ArrowOutward,
-                contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterVertically),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-            )
         }
     }
+
 }
 
 @StringRes

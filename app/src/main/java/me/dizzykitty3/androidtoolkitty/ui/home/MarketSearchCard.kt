@@ -3,20 +3,19 @@ package me.dizzykitty3.androidtoolkitty.ui.home
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowOutward
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import me.dizzykitty3.androidtoolkitty.uicomponents.SearchActionButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -49,7 +48,9 @@ internal fun CheckAppOnMarket() {
         }
     }
 
-    OutlinedTextField(
+    TextField(
+        shape = TextFieldDefaults.roundedShape,
+        colors = TextFieldDefaults.tonalColors(),
         value = packageName,
         onValueChange = {
             packageName = it
@@ -70,18 +71,13 @@ internal fun CheckAppOnMarket() {
         }
     )
 
-    TextButton({
+    Spacer(Modifier.height(8.dp))
+    SearchActionButton(
+        label = stringResource(
+            if (state.useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
+        ),
+    ) {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         checkMarket()
-    }) {
-        Text(stringResource(
-            if (state.useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
-        ))
-        Icon(
-            imageVector = Icons.Outlined.ArrowOutward,
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.CenterVertically),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-        )
     }
 }

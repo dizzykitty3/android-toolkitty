@@ -4,14 +4,14 @@ import android.view.View
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowOutward
 import me.dizzykitty3.androidtoolkitty.uicomponents.AppLoadingIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import me.dizzykitty3.androidtoolkitty.uicomponents.SearchActionButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -84,12 +83,16 @@ internal fun SocialMediaProfile() {
         selectedPlatformIndex = lastSelectedPlatformIndex
     )
 
+    Spacer(Modifier.height(8.dp))
+
     val selectedPlatform = URLUtils.Platform.entries[lastSelectedPlatformIndex]
     val visitProfile = {
         focus.clearFocus()
         view.visitProfileOrShowError(username, selectedPlatform, vm)
     }
-    OutlinedTextField(
+    TextField(
+        shape = TextFieldDefaults.roundedShape,
+        colors = TextFieldDefaults.tonalColors(),
         value = username,
         onValueChange = {
             username = it
@@ -139,17 +142,10 @@ internal fun SocialMediaProfile() {
         )
     }
 
-    TextButton(onClick = {
+    Spacer(Modifier.height(8.dp))
+    SearchActionButton(label = stringResource(R.string.visit)) {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         visitProfile()
-    }) {
-        Text(stringResource(R.string.visit))
-        Icon(
-            imageVector = Icons.Outlined.ArrowOutward,
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.CenterVertically),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3F)
-        )
     }
 }
 
