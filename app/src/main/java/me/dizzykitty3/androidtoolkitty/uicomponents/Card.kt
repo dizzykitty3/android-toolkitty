@@ -1,6 +1,9 @@
 package me.dizzykitty3.androidtoolkitty.uicomponents
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +27,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.utils.SnackbarUtils.showSnackbar
 
@@ -72,55 +77,42 @@ fun BaseCard(
                     end = dimensionResource(R.dimen.padding_card_content)
                 )
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1F)) {
-                    Column {
-                        if (icon == null) {
-                            GroupTitleNoColor(title)
-                        } else {
-                            SpacerPadding()
-                            Row {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = title,
-                                    modifier = Modifier.align(Alignment.CenterVertically)
-                                )
-                                IconAndTextPadding()
-                                CardTitle(title)
-                            }
-                            SpacerPadding()
-                        }
-                    }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (icon != null) {
+                    Icon(imageVector = icon, contentDescription = null)
                 }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    modifier = Modifier.weight(1f),
+                )
                 if (hasShowMore) {
-                    if (onClick != null) {
-                        FilledTonalButton(onClick = onClick) {
-                            Icon(
-                                imageVector = Icons.Outlined.MoreHoriz,
-                                contentDescription = null
-                            )
-                        }
-                    } else { // onClick == null. (for development)
-                        FilledTonalButton(onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            view.showSnackbar(R.string.not_set_up)
-                        }) {
-                            Icon(
-                                imageVector = Icons.Outlined.MoreHoriz,
-                                contentDescription = null
-                            )
-                        }
+                    FilledTonalIconButton(
+                        shapes = IconButtonDefaults.shapes(),
+                        onClick = {
+                            if (onClick != null) {
+                                onClick()
+                            } else {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                view.showSnackbar(R.string.not_set_up)
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.MoreHoriz,
+                            contentDescription = title,
+                        )
                     }
                 }
             }
             if (content != null) {
-                SpacerPadding()
+                Spacer(Modifier.height(dimensionResource(R.dimen.padding_card_header_gap)))
                 content()
             }
         }
     }
 }
-
-@Composable
-private fun CardTitle(title: String) =
-    Text(text = title, style = MaterialTheme.typography.titleLargeEmphasized)

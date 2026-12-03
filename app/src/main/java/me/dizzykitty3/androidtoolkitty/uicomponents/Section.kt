@@ -62,7 +62,7 @@ fun SectionTitle(title: String) {
         textAlign = TextAlign.Start,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 12.dp)
+            .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
             .semantics { heading() },
     )
 }
