@@ -16,7 +16,7 @@ import javax.inject.Singleton
 object DataStoreModule {
     private val Context.dataStore by preferencesDataStore(
         name = "settings",
-        produceMigrations = { listOf(RemoveVolumeIntroMigration) },
+        produceMigrations = { listOf(RemoveVolumeIntroMigration, RemoveLegacySearchInputMigration) },
     )
 
     @Provides
