@@ -101,7 +101,7 @@ private fun SearchSettings() {
     SectionSpacePadding()
     SettingsSection(R.string.search_preferences) {
         CustomSwitchRow(
-            title = R.string.remember_last_search,
+            title = R.string.remember_search_history,
             checked = !state.doNotRememberLastSearch,
         ) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

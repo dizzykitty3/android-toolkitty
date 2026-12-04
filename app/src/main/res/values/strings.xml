@@ -282,7 +282,7 @@
     <string name="show_all_cards">Show all cards</string>
     <string name="customize_home">Customize Home</string>
     <string name="clear_clipboard_on_launch">Clear clipboard on launch</string>
-    <string name="remember_last_search">Remember last search</string>
+    <string name="remember_search_history">Remember search history</string>
 
     <!-- Settings > App info -->
     <string name="view_source_code">Source code</string>
@@ -341,4 +341,7 @@
     <string name="apps_filter_by">Filter: %1$s</string>
     <string name="apps_permission_explanation">Allow access to the installed app list to view app names, package names, and details.</string>
     <string name="apps_permission_settings_hint">If access is still unavailable, check the installed app list permission in App settings. Available options depend on your device.</string>
+    <string name="recent_search_history">Recent history</string>
+    <string name="recent_search_more">Show all recent records</string>
+    <string name="recent_search_empty">Recent records appear here after you use Search and visit.</string>
 </resources>

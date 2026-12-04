@@ -253,12 +253,12 @@ class SettingsRepositoryTest {
             PreferenceDataStoreFactory.create(scope = backgroundScope) { file },
         )
 
-        repository.updateTypingContents("first search")
+        repository.saveSearchHistory(SearchHistory.QUERY, "first search")
         repository.setDoNotRememberLastSearch(true)
-        repository.updateTypingContents("must not persist")
+        repository.saveSearchHistory(SearchHistory.QUERY, "must not persist")
 
         val settings = repository.settingsFlow.first { it.doNotRememberLastSearch }
-        assertEquals("", settings.typingContents)
+        assertEquals(emptyMap<SearchHistory, List<String>>(), settings.searchHistory)
         assertNull(settings.customVolumes[2])
     }
 
@@ -305,19 +305,28 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun typingContents_arePersistedWhenRememberingLastSearchIsEnabled() = runTest {
+    fun searchHistory_isPersistedWhenRememberingIsEnabled() = runTest {
         val file = newPreferencesFile()
         val repository = SettingsRepository(
             PreferenceDataStoreFactory.create(scope = backgroundScope) { file },
         )
 
-        repository.updateTypingContents("remember this")
+        repository.saveSearchHistory(SearchHistory.QUERY, "first")
+        repository.saveSearchHistory(SearchHistory.WEBPAGE, "https://example.com")
+        repository.saveSearchHistory(SearchHistory.QUERY, "second")
+        repository.saveSearchHistory(SearchHistory.QUERY, "first")
 
-        assertEquals("remember this", repository.settingsFlow.first().typingContents)
+        assertEquals(
+            mapOf(
+                SearchHistory.QUERY to listOf("first", "second"),
+                SearchHistory.WEBPAGE to listOf("https://example.com"),
+            ),
+            repository.settingsFlow.first().searchHistory,
+        )
     }
 
     @Test
-    fun reEnablingSearchHistory_allowsTypingContentsToBeSavedAgain() = runTest {
+    fun reEnablingSearchHistory_allowsRecordsToBeSavedAgain() = runTest {
         val file = newPreferencesFile()
         val repository = SettingsRepository(
             PreferenceDataStoreFactory.create(scope = backgroundScope) { file },
@@ -325,12 +334,12 @@ class SettingsRepositoryTest {
 
         repository.setDoNotRememberLastSearch(true)
         repository.setDoNotRememberLastSearch(false)
-        repository.updateTypingContents("remember again")
+        repository.saveSearchHistory(SearchHistory.QUERY, "remember again")
         repository.toggleAutoClearClipboard(true)
 
-        val settings = repository.settingsFlow.first { it.typingContents == "remember again" }
+        val settings = repository.settingsFlow.first { it.searchHistory[SearchHistory.QUERY] == listOf("remember again") }
         assertFalse(settings.doNotRememberLastSearch)
-        assertEquals("remember again", settings.typingContents)
+        assertEquals(listOf("remember again"), settings.searchHistory[SearchHistory.QUERY])
         assertEquals(true, settings.autoClearClipboard)
     }
 
@@ -362,7 +371,7 @@ class SettingsRepositoryTest {
         dataStore.edit { preferences ->
             preferences[intPreferencesKey("have_tapped_volume_button")] = 7
         }
-        repository.updateTypingContents("keep this search")
+        repository.saveSearchHistory(SearchHistory.QUERY, "keep this search")
 
         List(100) {
             launch { repository.increaseVolumeButtonTapCount() }
@@ -370,7 +379,7 @@ class SettingsRepositoryTest {
 
         val settings = repository.settingsFlow.first()
         assertEquals(107, settings.volumeButtonTapCount)
-        assertEquals("keep this search", settings.typingContents)
+        assertEquals(listOf("keep this search"), settings.searchHistory[SearchHistory.QUERY])
     }
 
     @Test
@@ -384,14 +393,14 @@ class SettingsRepositoryTest {
         )
         val expected = UserSettings.default().copy(
             searchEngine = SearchEngine.ECOSIA,
-            typingContents = "saved search",
+            searchHistory = mapOf(SearchHistory.QUERY to listOf("saved search")),
             customVolumes = listOf(null, null, 42),
             shownItemStates = mapOf("card_search" to false),
             homeCardOrder = listOf("card_maps", "card_search"),
         )
         try {
             repository.setSearchEngine(SearchEngine.ECOSIA)
-            repository.updateTypingContents("saved search")
+            repository.saveSearchHistory(SearchHistory.QUERY, "saved search")
             repository.updateCustomVolume(2, 42, 100)
             repository.moveHomeCard("card_maps", -1, listOf("card_search", "card_maps"))
             repository.saveShownState("card_search", false)
@@ -415,9 +424,9 @@ class SettingsRepositoryTest {
             ) { file },
         )
         try {
-            repository.updateTypingContents("private search")
+            SearchHistory.entries.forEach { repository.saveSearchHistory(it, "private record") }
             repository.setDoNotRememberLastSearch(true)
-            repository.updateTypingContents("must not survive restart")
+            repository.saveSearchHistory(SearchHistory.QUERY, "must not survive restart")
         } finally {
             writerJob.cancelAndJoin()
         }
@@ -436,23 +445,23 @@ class SettingsRepositoryTest {
         val file = newPreferencesFile()
         val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
         val repository = SettingsRepository(dataStore)
-        repository.updateTypingContents("previous search")
+        repository.saveSearchHistory(SearchHistory.QUERY, "previous search")
         repository.updateLatitude("25.0330")
 
         val writersBefore = List(10) { index ->
-            launch { repository.updateTypingContents("before $index") }
+            launch { repository.saveSearchHistory(SearchHistory.QUERY, "before $index") }
         }
         val enablePrivacy = launch { repository.setDoNotRememberLastSearch(true) }
         val writersAfter = List(10) { index ->
-            launch { repository.updateTypingContents("after $index") }
+            launch { repository.saveSearchHistory(SearchHistory.QUERY, "after $index") }
         }
         (writersBefore + enablePrivacy + writersAfter).joinAll()
 
         val settings = repository.settingsFlow.first()
         assertEquals(true, settings.doNotRememberLastSearch)
-        assertEquals("", settings.typingContents)
+        assertEquals(emptyMap<SearchHistory, List<String>>(), settings.searchHistory)
         assertEquals("25.0330", settings.latitude)
-        assertNull(dataStore.data.first()[stringPreferencesKey("typing_contents")])
+        assertNull(dataStore.data.first()[SearchHistory.QUERY.listKey])
     }
 
     @Test
@@ -507,7 +516,7 @@ class SettingsRepositoryTest {
         val settings = SettingsRepository(dataStore).settingsFlow.first()
         assertEquals(mapOf("card_maps" to false, "setting_wifi" to true), settings.shownItemStates)
         assertEquals(true, settings.isShown("card_search"))
-        assertEquals(true, settings.isShown("setting_vpn"))
+        assertFalse(settings.isShown("setting_vpn"))
     }
 
     @Test

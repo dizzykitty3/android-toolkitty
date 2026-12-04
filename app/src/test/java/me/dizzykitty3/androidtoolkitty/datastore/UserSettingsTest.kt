@@ -42,7 +42,7 @@ class UserSettingsTest {
         assertEquals(VideoSearchEngine.YOUTUBE, settings.videoSearchEngine)
         assertFalse(settings.doNotRememberLastSearch)
         assertEquals(0, settings.lastSelectedPlatformIndex)
-        assertEquals("", settings.typingContents)
+        assertEquals(emptyMap<SearchHistory, List<String>>(), settings.searchHistory)
         assertEquals("", settings.latitude)
         assertEquals("", settings.longitude)
         assertEquals(listOf(null, null, null), settings.customVolumes)

@@ -140,7 +140,7 @@ class SettingsViewModelTest {
                 }
 
                 viewModel.setDoNotRememberLastSearch(true)
-                viewModel.updateTypingContents("must not persist")
+                viewModel.saveSearchHistory(SearchHistory.QUERY, "must not persist")
                 viewModel.toggleAutoClearClipboard(true)
                 viewModel.updateLastSelectedPlatformIndex(4)
                 viewModel.updateCustomVolume(2, 35, 100)
@@ -150,7 +150,7 @@ class SettingsViewModelTest {
                 viewModel.updateWheelOfFortuneItems(wheelItems)
 
                 val state = updatedState.await()
-                assertEquals("", state.typingContents)
+                assertEquals(emptyMap<SearchHistory, List<String>>(), state.searchHistory)
                 assertEquals(true, state.autoClearClipboard)
                 assertEquals(4, state.lastSelectedPlatformIndex)
                 assertEquals(35, state.customVolumes[2])

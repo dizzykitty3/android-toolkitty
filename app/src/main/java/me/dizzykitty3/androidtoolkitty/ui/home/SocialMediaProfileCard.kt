@@ -29,6 +29,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dizzykitty3.androidtoolkitty.R
+import me.dizzykitty3.androidtoolkitty.datastore.SearchHistory
+import me.dizzykitty3.androidtoolkitty.ui.home.SearchHistoryRow
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.uicomponents.ClearInput
@@ -52,11 +54,6 @@ internal fun SocialMediaProfile() {
     var lastSelectedPlatformIndex by remember { mutableIntStateOf(0) }
     var isLoading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(state.typingContents) {
-        if (username != state.typingContents) {
-            username = state.typingContents
-        }
-    }
 
     LaunchedEffect(state.lastSelectedPlatformIndex) {
         val platformIndex = normalizedPlatformIndex(state.lastSelectedPlatformIndex)
@@ -96,7 +93,6 @@ internal fun SocialMediaProfile() {
         value = username,
         onValueChange = {
             username = it
-            vm.updateTypingContents(it)
         },
         label = { Text(stringResource(R.string.username)) },
         isError = !isValid(selectedPlatform, username),
@@ -109,7 +105,6 @@ internal fun SocialMediaProfile() {
             ClearInput(username) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 username = ""
-                vm.updateTypingContents("")
             }
         },
         supportingText = {
@@ -147,6 +142,7 @@ internal fun SocialMediaProfile() {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         visitProfile()
     }
+    SearchHistoryRow(SearchHistory.PROFILE, state, vm)
 }
 
 internal fun normalizedPlatformIndex(index: Int): Int =
@@ -161,6 +157,7 @@ private fun View.visitProfileOrShowError(
     if (isValid(platform, username)) {
         this.context.openURL(toProfileFullURL(platform, username))
         viewModel.updateLastSelectedPlatformIndex(platform.ordinal)
+        viewModel.saveSearchHistory(SearchHistory.PROFILE, "${platform.name}:$username")
     } else {
         showSnackbar(R.string.invalid_username_tip)
     }

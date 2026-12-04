@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import me.dizzykitty3.androidtoolkitty.utils.SearchEngine
 import me.dizzykitty3.androidtoolkitty.utils.VideoSearchEngine
 import me.dizzykitty3.androidtoolkitty.utils.VolumeSaveResult
@@ -34,6 +35,20 @@ private fun Preferences.shownItemStates(): Map<String, Boolean> = asMap()
     }
     .toMap()
 
+enum class SearchHistory(val key: String) {
+    QUERY("last_search_query"),
+    WEBPAGE("last_search_webpage"),
+    PROFILE("last_search_profile"),
+    APPS("last_search_apps");
+
+    internal val preferenceKey get() = stringPreferencesKey(key)
+    internal val listKey get() = stringPreferencesKey("${key}_list")
+}
+
+private fun Preferences.history(entry: SearchHistory): List<String> =
+    this[entry.listKey]?.let { Json.decodeFromString<List<String>>(it) }
+        ?: listOfNotNull(this[entry.preferenceKey])
+
 class SettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
@@ -47,7 +62,6 @@ class SettingsRepository @Inject constructor(
         // Keep the legacy key to preserve existing user preferences.
         val DO_NOT_REMEMBER_LAST_SEARCH = booleanPreferencesKey("do_not_remember_recent_searches")
         val LAST_SELECTED_PLATFORM_INDEX = intPreferencesKey("last_selected_platform_index")
-        val TYPING_CONTENTS = stringPreferencesKey("typing_contents")
         val LATITUDE = stringPreferencesKey("latitude")
         val LONGITUDE = stringPreferencesKey("longitude")
 
@@ -79,7 +93,13 @@ class SettingsRepository @Inject constructor(
                     ?: defaults.doNotRememberLastSearch,
             lastSelectedPlatformIndex = preferences[PreferenceKeys.LAST_SELECTED_PLATFORM_INDEX]
                 ?: defaults.lastSelectedPlatformIndex,
-            typingContents = preferences[PreferenceKeys.TYPING_CONTENTS] ?: defaults.typingContents,
+            searchHistory = if (preferences[PreferenceKeys.DO_NOT_REMEMBER_LAST_SEARCH] == true) {
+                emptyMap()
+            } else {
+                SearchHistory.entries.mapNotNull { entry ->
+                    preferences.history(entry).takeIf { it.isNotEmpty() }?.let { entry to it }
+                }.toMap()
+            },
             latitude = preferences[PreferenceKeys.LATITUDE] ?: defaults.latitude,
             longitude = preferences[PreferenceKeys.LONGITUDE] ?: defaults.longitude,
             customVolumes = preferences.customVolumes(),
@@ -151,19 +171,25 @@ class SettingsRepository @Inject constructor(
     suspend fun setDoNotRememberLastSearch(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferenceKeys.DO_NOT_REMEMBER_LAST_SEARCH] = enabled
-            if (enabled) preferences.remove(PreferenceKeys.TYPING_CONTENTS)
+            if (enabled) {
+                SearchHistory.entries.forEach {
+                    preferences.remove(it.preferenceKey)
+                    preferences.remove(it.listKey)
+                }
+            }
         }
     }
 
     suspend fun updateLastSelectedPlatformIndex(index: Int) =
         setPreference(PreferenceKeys.LAST_SELECTED_PLATFORM_INDEX, index)
 
-    suspend fun updateTypingContents(contents: String) {
+    suspend fun saveSearchHistory(entry: SearchHistory, value: String) {
+        if (value.isBlank()) return
         dataStore.edit { preferences ->
-            if (preferences[PreferenceKeys.DO_NOT_REMEMBER_LAST_SEARCH] == true) {
-                preferences.remove(PreferenceKeys.TYPING_CONTENTS)
-            } else {
-                preferences[PreferenceKeys.TYPING_CONTENTS] = contents
+            if (preferences[PreferenceKeys.DO_NOT_REMEMBER_LAST_SEARCH] != true) {
+                val records = preferences.history(entry)
+                preferences[entry.listKey] = Json.encodeToString(listOf(value) + records.filterNot { it == value })
+                preferences.remove(entry.preferenceKey)
             }
         }
     }
@@ -211,7 +237,6 @@ data class UserSettings(
     val videoSearchEngine: VideoSearchEngine,
     val doNotRememberLastSearch: Boolean,
     val lastSelectedPlatformIndex: Int,
-    val typingContents: String,
     val latitude: String,
     val longitude: String,
     val customVolumes: List<Int?>,
@@ -222,6 +247,7 @@ data class UserSettings(
     val useGooglePlay: Boolean = true,
     val appsFilter: Int = 0,
     val appsSort: String = "NAME",
+    val searchHistory: Map<SearchHistory, List<String>> = emptyMap(),
 ) {
     fun isShown(itemKey: String): Boolean = shownItemStates[itemKey]
         ?: (!itemKey.startsWith("setting_") || itemKey in defaultPinnedShortcuts)
@@ -236,7 +262,6 @@ data class UserSettings(
             videoSearchEngine = VideoSearchEngine.YOUTUBE,
             doNotRememberLastSearch = false,
             lastSelectedPlatformIndex = 0,
-            typingContents = "",
             latitude = "",
             longitude = "",
             customVolumes = listOf(null, null, null),

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dizzykitty3.androidtoolkitty.R
+import me.dizzykitty3.androidtoolkitty.datastore.SearchHistory
+import me.dizzykitty3.androidtoolkitty.ui.home.SearchHistoryRow
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.ui.home.SearchActivity
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseCard
@@ -65,18 +66,15 @@ internal fun SearchComposable() {
     var searchQuery by remember { mutableStateOf("") }
     val performSearch = {
         focus.clearFocus()
+        if (searchQuery.isNotBlank()) vm.saveSearchHistory(SearchHistory.QUERY, "web:$searchQuery")
         view.context.openSearchIfQueryNotBlank(searchQuery, state.searchEngine)
     }
     val performVideoSearch = {
         focus.clearFocus()
+        if (searchQuery.isNotBlank()) vm.saveSearchHistory(SearchHistory.QUERY, "video:$searchQuery")
         view.context.openVideoSearchIfQueryNotBlank(searchQuery, state.videoSearchEngine)
     }
 
-    LaunchedEffect(state.typingContents) {
-        if (searchQuery != state.typingContents) {
-            searchQuery = state.typingContents
-        }
-    }
 
     TextField(
         shape = TextFieldDefaults.roundedShape,
@@ -84,7 +82,6 @@ internal fun SearchComposable() {
         value = searchQuery,
         onValueChange = {
             searchQuery = it
-            vm.updateTypingContents(it)
         },
         label = { Text(stringResource(R.string.query)) },
         modifier = Modifier.fillMaxWidth(),
@@ -97,7 +94,6 @@ internal fun SearchComposable() {
             ClearInput(searchQuery) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 searchQuery = ""
-                vm.updateTypingContents("")
             }
         },
     )
@@ -119,7 +115,7 @@ internal fun SearchComposable() {
             performVideoSearch()
         }
     }
-
+    SearchHistoryRow(SearchHistory.QUERY, state, vm)
 }
 
 @StringRes

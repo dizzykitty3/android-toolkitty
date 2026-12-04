@@ -82,8 +82,8 @@ class SettingsViewModel @Inject constructor(
         updateSettings { updateLastSelectedPlatformIndex(index) }
     }
 
-    fun updateTypingContents(contents: String) {
-        updateSettings { updateTypingContents(contents) }
+    fun saveSearchHistory(entry: SearchHistory, value: String) {
+        updateSettings { saveSearchHistory(entry, value) }
     }
 
     fun updateLatitude(latitude: String) {

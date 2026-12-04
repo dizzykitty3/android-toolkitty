@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dizzykitty3.androidtoolkitty.R
+import me.dizzykitty3.androidtoolkitty.datastore.SearchHistory
+import me.dizzykitty3.androidtoolkitty.ui.home.SearchHistoryRow
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.uicomponents.ClearInput
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.checkOnMarket
@@ -39,14 +40,10 @@ internal fun CheckAppOnMarket() {
     var packageName by remember { mutableStateOf("") }
     val checkMarket = {
         focus.clearFocus()
+        vm.saveSearchHistory(SearchHistory.APPS, packageName)
         view.context.checkOnMarket(packageName, state.useGooglePlay)
     }
 
-    LaunchedEffect(state.typingContents) {
-        if (packageName != state.typingContents) {
-            packageName = state.typingContents
-        }
-    }
 
     TextField(
         shape = TextFieldDefaults.roundedShape,
@@ -54,7 +51,6 @@ internal fun CheckAppOnMarket() {
         value = packageName,
         onValueChange = {
             packageName = it
-            vm.updateTypingContents(it)
         },
         label = { Text(stringResource(R.string.package_name_or_search)) },
         modifier = Modifier.fillMaxWidth(),
@@ -66,7 +62,6 @@ internal fun CheckAppOnMarket() {
             ClearInput(packageName) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 packageName = ""
-                vm.updateTypingContents("")
             }
         }
     )
@@ -80,4 +75,5 @@ internal fun CheckAppOnMarket() {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         checkMarket()
     }
+    SearchHistoryRow(SearchHistory.APPS, state, vm)
 }

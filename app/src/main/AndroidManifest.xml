@@ -43,6 +43,7 @@
         <activity android:name=".ui.home.VolumeCustomizeActivity"></activity>
 
         <activity android:name=".ui.home.SearchActivity"></activity>
+        <activity android:name=".ui.home.SearchHistoryActivity" android:exported="false" />
 
         <activity android:name=".ui.home.SystemShortcutsActivity"></activity>
 

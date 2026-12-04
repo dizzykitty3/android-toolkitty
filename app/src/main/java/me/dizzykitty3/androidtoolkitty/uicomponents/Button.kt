@@ -29,12 +29,16 @@ fun SystemShortcutButton(
     @StringRes text: Int,
 ) {
     val view = LocalView.current
-    val haptic = LocalHapticFeedback.current
+    ShortcutRow(stringResource(text)) { view.context.openSystemShortcut(shortcutType) }
+}
 
+@Composable
+internal fun ShortcutRow(label: String, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
     ListItem(
         onClick = {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            view.context.openSystemShortcut(shortcutType)
+            onClick()
         },
         modifier = Modifier
             .fillMaxWidth()
@@ -48,7 +52,7 @@ fun SystemShortcutButton(
             Icon(Icons.Outlined.ArrowOutward, contentDescription = null)
         },
     ) {
-        Text(stringResource(text))
+        Text(label)
     }
 }
 
