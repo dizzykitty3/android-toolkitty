@@ -233,7 +233,11 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                 Text(stringResource(R.string.apps_load_failed))
                 FilledTonalButton(onClick = { reload++ }) { Text(stringResource(R.string.apps_retry)) }
             }
-            if (apps == null && !failed) item { AppLoadingIndicator() }
+            if (apps == null && !failed) item {
+                Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                    AppLoadingIndicator()
+                }
+            }
             if (apps != null && visible.isEmpty()) item { Text(stringResource(R.string.apps_empty)) }
             items(visible, key = { it.packageName }) { app ->
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceBright) {
