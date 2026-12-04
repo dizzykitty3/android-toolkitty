@@ -2,6 +2,7 @@
 <resources>
     <dimen name="padding_card_content_top_and_bottom">16dp</dimen>
     <dimen name="padding_card_content">20dp</dimen>
+    <dimen name="single_column_max_width">640dp</dimen>
     <dimen name="padding_screen">20dp</dimen>
     <dimen name="padding_screen_bottom">20dp</dimen>
     <!-- Space for the scroll-to-top button, its bottom margin, and content clearance. -->

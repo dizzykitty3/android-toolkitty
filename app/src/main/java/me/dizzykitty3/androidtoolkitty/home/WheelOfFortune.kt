@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.Add
@@ -33,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -323,7 +323,7 @@ private fun ExpandableList(
                     setExpanded(!expanded)
                 }
                 .padding(8.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(8.dp)) {
             Text(
@@ -347,16 +347,21 @@ private fun ExpandableList(
                     modifier = Modifier.heightIn(max = MAX_EDITABLE_LIST_HEIGHT_DP.dp)
                 ) {
                     itemsIndexed(items) { index, item ->
+                        val editing = editingIndex == index
                         Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(4.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .clip(MaterialTheme.shapes.medium)
+                                .then(
+                                    if (editing) Modifier
+                                    else Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                )
                                 .padding(8.dp)
                         ) {
-                            if (editingIndex == index) {
+                            if (editing) {
                                 TextField(
                                     shape = TextFieldDefaults.roundedShape,
                                     colors = TextFieldDefaults.tonalColors(),
@@ -365,36 +370,34 @@ private fun ExpandableList(
                                     modifier = Modifier.weight(1F),
                                     singleLine = true
                                 )
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = stringResource(R.string.done),
-                                    modifier = Modifier.clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        val updatedList = items.toMutableList()
-                                            .also { it[index] = editingText[index] }
-                                        onItemsChange(updatedList)
-                                        editingIndex = -1
-                                    })
+                                IconButton(onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    val updatedList = items.toMutableList()
+                                        .also { it[index] = editingText[index] }
+                                    onItemsChange(updatedList)
+                                    editingIndex = -1
+                                }) {
+                                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.done))
+                                }
                             } else {
                                 Text(
                                     text = item,
                                     modifier = Modifier
                                         .weight(1F)
                                         .clickable { editingIndex = index })
-                                Icon(
-                                    imageVector = Icons.Default.Remove,
-                                    contentDescription = stringResource(R.string.remove),
-                                    modifier = Modifier.clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        val newList =
-                                            items.toMutableList().apply { removeAt(index) }
-                                        onItemsChange(newList)
-                                        if (index == editingIndex) {
-                                            editingIndex = -1
-                                        } else if (index < editingIndex) {
-                                            editingIndex -= 1
-                                        }
-                                    })
+                                IconButton(onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    val newList =
+                                        items.toMutableList().apply { removeAt(index) }
+                                    onItemsChange(newList)
+                                    if (index == editingIndex) {
+                                        editingIndex = -1
+                                    } else if (index < editingIndex) {
+                                        editingIndex -= 1
+                                    }
+                                }) {
+                                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.remove))
+                                }
                             }
                         }
                     }
@@ -405,7 +408,7 @@ private fun ExpandableList(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -415,6 +418,7 @@ private fun ExpandableList(
                             editingText.add(newItem)
                             editingIndex = items.size
                         }
+                        .heightIn(min = 48.dp)
                         .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center) {

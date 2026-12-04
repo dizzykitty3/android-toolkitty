@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -78,14 +79,16 @@ fun Screen(
     screenTitle: String = "", navController: NavHostController, content: @Composable () -> Unit
 ) {
     val screenPadding = dimensionResource(R.dimen.padding_screen)
+    val maxWidth = dimensionResource(R.dimen.single_column_max_width)
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+        contentAlignment = Alignment.TopCenter,
     ) {
         Column(
-            Modifier.padding(start = screenPadding, end = screenPadding)
+            Modifier.padding(horizontal = screenPadding).widthIn(max = maxWidth).fillMaxWidth()
         ) {
             TopPadding()
             TopBar(screenTitle = screenTitle, navController = navController)
@@ -109,15 +112,16 @@ fun Screen(
     content: @Composable () -> Unit
 ) {
     val screenPadding = dimensionResource(R.dimen.padding_screen)
+    val maxWidth = dimensionResource(R.dimen.single_column_max_width)
 
-    Column(
-        Modifier.padding(start = screenPadding, end = screenPadding)
-    ) {
-        TopPadding()
-        TopBar(screenTitle, actions = actions)
-        LazyColumn {
-            item { content() }
-            item { BottomPadding() }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.padding(horizontal = screenPadding).widthIn(max = maxWidth).fillMaxWidth()) {
+            TopPadding()
+            TopBar(screenTitle, actions = actions)
+            LazyColumn {
+                item { content() }
+                item { BottomPadding() }
+            }
         }
     }
 }
