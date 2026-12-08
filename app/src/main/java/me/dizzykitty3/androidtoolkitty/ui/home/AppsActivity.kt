@@ -333,7 +333,7 @@ private fun AppDetails(app: InstalledApp, useGooglePlay: Boolean, onDismiss: () 
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(16.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
