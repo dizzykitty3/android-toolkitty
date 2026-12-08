@@ -88,7 +88,6 @@ private enum class AppSort(val label: Int) {
     NEWEST(R.string.apps_sort_newest),
     OLDEST(R.string.apps_sort_oldest),
     SIZE(R.string.apps_sort_size),
-    TARGET_SDK_HIGH(R.string.apps_sort_target_sdk_high),
     TARGET_SDK_LOW(R.string.apps_sort_target_sdk_low);
 
     fun label(usesStorage: Boolean): Int =
@@ -207,7 +206,6 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             AppSort.NEWEST -> filtered.sortedByDescending { it.installed }
             AppSort.OLDEST -> filtered.sortedBy { if (it.installed > 0) it.installed else Long.MAX_VALUE }
             AppSort.SIZE -> filtered.sortedByDescending { it.sizeBytes ?: -1L }
-            AppSort.TARGET_SDK_HIGH -> filtered.sortedByDescending { it.info.targetSdkVersion }
             AppSort.TARGET_SDK_LOW -> filtered.sortedBy { it.info.targetSdkVersion }
         }
     }
@@ -299,8 +297,11 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                         Column(Modifier.weight(1f)) {
                             Text(app.name, style = MaterialTheme.typography.titleMedium)
                             Text(app.packageName, style = MaterialTheme.typography.bodySmall)
-                            Text(app.version.ifBlank { app.versionCode.toString() },
-                                style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = stringResource(R.string.apps_list_sdk_and_version,
+                                    app.info.targetSdkVersion, app.version.ifBlank { app.versionCode.toString() }),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                             if (sort == AppSort.SIZE) {
                                 Text(
                                     app.sizeBytes?.let { Formatter.formatFileSize(context, it) }
