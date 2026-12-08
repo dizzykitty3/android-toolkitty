@@ -1,6 +1,5 @@
 <resources>
     <string name="scroll_to_top">Back to top</string>
-    <!-- Common -->
     <string name="visit">Visit</string>
     <string name="debugging">Debugging</string>
     <string name="unknown">Unknown</string>
@@ -24,24 +23,18 @@
     <string name="back">Back</string>
     <string name="save">Save</string>
     <string name="not_set_up">Not set up yet.</string>
-
-    <!-- Home > Top bar -->
     <string name="battery">Battery</string>
     <string name="wifi">Wi-Fi</string>
     <string name="cellular">Cellular</string>
     <string name="offline">Offline</string>
     <string name="audio_devices_connected">Audio devices connected</string>
     <string name="debug_build_top_tip">Debug build. Bugs and slower performance are expected.</string>
-
-    <!-- Home > Year progress -->
     <string name="year_progress">Year progress</string>
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
     <string name="good_night">Good night</string>
     <string name="happy_new_year">Happy new year!</string>
-
-    <!-- Home > Volume -->
     <string name="volume">Volume</string>
     <string name="notification_channel_name">Test notifications</string>
     <string name="notification_channel_description">Notifications used for testing.</string>
@@ -63,15 +56,11 @@
     <string name="edit_custom_volume">Edit custom volume</string>
     <string name="precise_on">Precise: On</string>
     <string name="precise_off">Precise: Off</string>
-
-    <!-- Home > Clipboard -->
     <string name="clipboard">Clipboard</string>
     <string name="clear_clipboard">Clear clipboard</string>
     <string name="clipboard_cleared">Clipboard cleared</string>
     <string name="clipboard_cleared_automatically">Clipboard cleared automatically</string>
     <string name="clipboard_is_empty">Clipboard is empty</string>
-
-    <!-- Home > Search -->
     <string name="url">URL</string>
     <string name="url_input_hint_1">Open a website without typing</string>
     <string name="url_input_hint_2">and</string>
@@ -156,8 +145,6 @@
     <string name="google_issue_tracker">Google Issue Tracker</string>
     <string name="chromium_issue_tracker">Chromium Issue Tracker</string>
     <string name="stack_overflow">Stack Overflow</string>
-
-    <!-- Home > System shortcuts -->
     <string name="display_settings">Display &amp; touch</string>
     <string name="auto_rotate_settings">Auto-rotate screen</string>
     <string name="language_settings">Language &amp; region</string>
@@ -213,12 +200,8 @@
     <string name="older_releases">Older releases</string>
     <string name="system_shortcuts">System shortcuts</string>
     <string name="internet">Internet</string>
-
-    <!-- Home > Wheel of fortune -->
     <string name="wheel_of_fortune">Wheel of fortune</string>
     <string name="item">Item</string>
-
-    <!-- Home > Bluetooth devices -->
     <string name="bluetooth_devices">Bluetooth devices</string>
     <string name="show_paired_devices">Show paired devices</string>
     <string name="current_device">Current device:</string>
@@ -226,8 +209,6 @@
     <string name="no_paired_devices">No paired devices</string>
     <string name="unknown_device">Unknown device</string>
     <string name="no_bluetooth_adapter_available">No Bluetooth adapter available.</string>
-
-    <!-- Home > Character codes -->
     <string name="unicode">Unicode</string>
     <string name="unicode_input_hint">Enter four hexadecimal digits per UTF-16 code unit, e.g.</string>
     <string name="character">Character</string>
@@ -238,8 +219,6 @@
     <string name="character_codes">Character codes</string>
     <string name="unix_timestamp">Unix timestamp</string>
     <string name="current_unix_timestamp_in_seconds">Current Unix timestamp in seconds:</string>
-
-    <!-- Home > Maps -->
     <string name="maps">Maps</string>
     <string name="latitude">Latitude</string>
     <string name="longitude">Longitude</string>
@@ -248,8 +227,6 @@
     <string name="latitude_description">-90° to +90°</string>
     <string name="longitude_description">-180° to +180°</string>
     <string name="google_maps">Google Maps</string>
-
-    <!-- Home > Font weight -->
     <string name="font_weight_test">Font weight test</string>
     <string name="w1">100 Thin</string>
     <string name="w2">200 ExtraLight</string>
@@ -265,34 +242,22 @@
     <string name="j_ki">気</string>
     <string name="j_sentence">闇があるから光がある。そして闇から出てきた人こそ、一番本当に光のありがたさがわかるんだ。
     </string>
-
-    <!-- Home > Compose catalog -->
     <string name="compose_catalog">Compose catalog</string>
-
-    <!-- Home > Haptic -->
     <string name="haptic_test">Haptic test</string>
-
-    <!-- Settings > Appearance -->
     <string name="appearance">Appearance</string>
     <string name="dynamic_color">Dynamic color</string>
     <string name="language">Language</string>
-
-    <!-- Settings > General -->
     <string name="hide_all_cards">Hide all cards</string>
     <string name="show_all_cards">Show all cards</string>
     <string name="customize_home">Customize Home</string>
     <string name="clear_clipboard_on_launch">Clear clipboard on launch</string>
     <string name="remember_search_history">Remember search history</string>
-
-    <!-- Settings > App info -->
     <string name="view_source_code">Source code</string>
     <string name="licenses">Open source licenses</string>
     <string name="app_info">App info</string>
     <string name="version">Version</string>
     <string name="app_settings">App settings</string>
     <string name="log_outputs">Enable logging</string>
-
-    <!-- Permission request -->
     <string name="request_permission">Request permission</string>
     <string name="bluetooth_connect">To check paired bluetooth devices, grant the Nearby Devices permission.</string>
     <string name="missed_sys_popup">Permission dialog not showing?</string>
