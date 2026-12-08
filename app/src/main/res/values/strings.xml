@@ -325,6 +325,8 @@
     <string name="apps_retry">Retry</string>
     <string name="apps_empty">No installed apps match. Clear the search or choose another filter.</string>
     <string name="apps_unavailable">Unavailable</string>
+    <string name="apps_target_sdk">Target SDK: %1$d</string>
+    <string name="apps_compile_sdk">Compile SDK: %1$s</string>
     <string name="apps_version">Version: %1$s (%2$d)</string>
     <string name="apps_installed">Installed: %1$s</string>
     <string name="apps_updated">Updated: %1$s</string>
@@ -337,6 +339,8 @@
     <string name="apps_sort_name">A–Z</string>
     <string name="apps_sort_newest">Installed: newest first</string>
     <string name="apps_sort_oldest">Installed: oldest first</string>
+    <string name="apps_sort_target_sdk_high">Target SDK: highest first</string>
+    <string name="apps_sort_target_sdk_low">Target SDK: lowest first</string>
     <string name="apps_sort_size">APK size: largest first</string>
     <string name="apps_filter_by">Filter: %1$s</string>
     <string name="apps_permission_explanation">Allow access to the installed app list to view app names, package names, and details.</string>

@@ -63,6 +63,7 @@ import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.uicomponents.*
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.checkOnMarket
+import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.text.Collator
 import java.text.DateFormat
@@ -86,7 +87,9 @@ private enum class AppSort(val label: Int) {
     NAME(R.string.apps_sort_name),
     NEWEST(R.string.apps_sort_newest),
     OLDEST(R.string.apps_sort_oldest),
-    SIZE(R.string.apps_sort_size);
+    SIZE(R.string.apps_sort_size),
+    TARGET_SDK_HIGH(R.string.apps_sort_target_sdk_high),
+    TARGET_SDK_LOW(R.string.apps_sort_target_sdk_low);
 
     fun label(usesStorage: Boolean): Int =
         if (this == SIZE && usesStorage) R.string.apps_sort_storage_size else label
@@ -204,6 +207,8 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             AppSort.NEWEST -> filtered.sortedByDescending { it.installed }
             AppSort.OLDEST -> filtered.sortedBy { if (it.installed > 0) it.installed else Long.MAX_VALUE }
             AppSort.SIZE -> filtered.sortedByDescending { it.sizeBytes ?: -1L }
+            AppSort.TARGET_SDK_HIGH -> filtered.sortedByDescending { it.info.targetSdkVersion }
+            AppSort.TARGET_SDK_LOW -> filtered.sortedBy { it.info.targetSdkVersion }
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = dimensionResource(R.dimen.padding_screen))) {
@@ -354,10 +359,35 @@ private fun AppIcon(app: InstalledApp) {
     }
 }
 
+private fun Context.readCompileSdk(info: ApplicationInfo): Int? {
+    if (Build.VERSION.SDK_INT >= 31) {
+        info.compileSdkVersion.takeIf { it > 0 }?.let { return it }
+    }
+    return runCatching {
+        packageManager.getResourcesForApplication(info).assets
+            .openXmlResourceParser("AndroidManifest.xml").use { manifest ->
+                while (manifest.next() != XmlPullParser.END_DOCUMENT) {
+                    if (manifest.eventType == XmlPullParser.START_TAG && manifest.name == "manifest") {
+                        val sdk = manifest.getAttributeIntValue(
+                            "http://schemas.android.com/apk/res/android", "compileSdkVersion", 0,
+                        )
+                        return@runCatching sdk.takeIf { it > 0 }
+                            ?: manifest.getAttributeIntValue(null, "platformBuildVersionCode", 0)
+                                .takeIf { it > 0 }
+                    }
+                }
+                null
+            }
+    }.getOrNull()
+}
+
 @Composable
 private fun AppDetails(app: InstalledApp, usesStorage: Boolean, useGooglePlay: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val unknown = stringResource(R.string.apps_unavailable)
+    val compileSdk by produceState<Int?>(null, app.packageName, app.updated) {
+        value = withContext(Dispatchers.IO) { context.readCompileSdk(app.info) }
+    }
     val size = app.sizeBytes?.let { Formatter.formatFileSize(context, it) } ?: unknown
     fun date(time: Long): String =
         if (time > 0) DateFormat.getDateTimeInstance().format(Date(time)) else unknown
@@ -406,7 +436,11 @@ private fun AppDetails(app: InstalledApp, usesStorage: Boolean, useGooglePlay: B
                         Modifier.fillMaxWidth().padding(vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
+                            Text(stringResource(R.string.apps_target_sdk, app.info.targetSdkVersion))
+                            Text(stringResource(R.string.apps_compile_sdk, compileSdk?.toString() ?: unknown))
+                        }
                         HorizontalDivider()
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.apps_installed, date(app.installed)))
