@@ -34,6 +34,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.update() }
     }
 
+    fun dismissAppsStorageTip() {
+        updateSettings { dismissAppsStorageTip() }
+    }
+
     fun setAppsFilter(filter: Int) {
         updateSettings { setAppsFilter(filter) }
     }

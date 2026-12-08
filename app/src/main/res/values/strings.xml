@@ -344,4 +344,11 @@
     <string name="recent_search_history">Recent history</string>
     <string name="recent_search_more">Show all recent records</string>
     <string name="recent_search_empty">Recent records appear here after you use Search and visit.</string>
+    <string name="apps_storage_tip">Allow usage access for ToolKitty to see how much storage each app uses, including its data and cache.</string>
+    <string name="apps_usage_settings">Open usage access settings</string>
+    <string name="apps_usage_settings_unavailable">Usage access settings are unavailable on this device.</string>
+    <string name="apps_dismiss_storage_tip">Dismiss storage tip</string>
+    <string name="apps_storage_size">App storage size: %1$s</string>
+    <string name="apps_storage_size_note">Includes the app, its data, and its cache.</string>
+    <string name="apps_sort_storage_size">App storage size: largest first</string>
 </resources>

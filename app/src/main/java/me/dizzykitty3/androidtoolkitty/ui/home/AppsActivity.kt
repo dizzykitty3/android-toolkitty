@@ -1,5 +1,9 @@
 package me.dizzykitty3.androidtoolkitty.ui.home
 
+import android.app.AppOpsManager
+import android.app.usage.StorageStatsManager
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -8,6 +12,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
+import androidx.annotation.RequiresApi
 import android.provider.Settings
 import android.text.format.Formatter
 import android.widget.Toast
@@ -27,6 +33,7 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material3.*
@@ -49,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
@@ -66,7 +75,7 @@ private data class InstalledApp(
     val versionCode: Long,
     val installed: Long,
     val updated: Long,
-    val apkBytes: Long?,
+    val sizeBytes: Long?,
 ) {
     val packageName: String get() = info.packageName
     val system: Boolean get() =
@@ -77,7 +86,10 @@ private enum class AppSort(val label: Int) {
     NAME(R.string.apps_sort_name),
     NEWEST(R.string.apps_sort_newest),
     OLDEST(R.string.apps_sort_oldest),
-    SIZE(R.string.apps_sort_size),
+    SIZE(R.string.apps_sort_size);
+
+    fun label(usesStorage: Boolean): Int =
+        if (this == SIZE && usesStorage) R.string.apps_sort_storage_size else label
 }
 
 private fun ApplicationInfo.apkSize(): Long? = runCatching {
@@ -87,27 +99,51 @@ private fun ApplicationInfo.apkSize(): Long? = runCatching {
 }.getOrNull()
 
 @Suppress("DEPRECATION")
-private fun PackageManager.readInstalledApps(): List<InstalledApp> {
+private suspend fun Context.readInstalledApps(useStorage: Boolean): List<InstalledApp> {
+    val packageManager = packageManager
+    val coroutineContext = currentCoroutineContext()
     val packages = if (Build.VERSION.SDK_INT >= 33) {
-        getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
-    } else getInstalledPackages(0)
+        packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
+    } else packageManager.getInstalledPackages(0)
     val collator = Collator.getInstance()
     return packages.mapNotNull { pkg ->
+        coroutineContext.ensureActive()
         val info = pkg.applicationInfo ?: return@mapNotNull null
         InstalledApp(
-            name = runCatching { info.loadLabel(this).toString() }.getOrDefault(pkg.packageName),
+            name = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault(pkg.packageName),
             info = info,
             version = pkg.versionName.orEmpty(),
             versionCode = if (Build.VERSION.SDK_INT >= 28) pkg.longVersionCode else pkg.versionCode.toLong(),
             installed = pkg.firstInstallTime,
             updated = pkg.lastUpdateTime,
-            apkBytes = info.apkSize(),
+            sizeBytes = if (useStorage && Build.VERSION.SDK_INT >= 26) {
+                queryAppStorage(info)
+            } else {
+                info.apkSize()
+            },
         )
     }.sortedWith { a, b ->
         val comparison = collator.compare(a.name, b.name)
         if (comparison == 0) a.packageName.compareTo(b.packageName) else comparison
     }
 }
+
+@RequiresApi(26)
+private fun Context.queryAppStorage(info: ApplicationInfo): Long? = runCatching {
+    val stats = getSystemService<StorageStatsManager>()?.queryStatsForPackage(
+        info.storageUuid, info.packageName, Process.myUserHandle(),
+    ) ?: return null
+    stats.appBytes + stats.dataBytes
+}.getOrNull()
+
+@Suppress("DEPRECATION")
+private fun Context.hasUsageAccess(): Boolean {
+    val appOps = getSystemService<AppOpsManager>() ?: return false
+    return appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName) ==
+        AppOpsManager.MODE_ALLOWED
+}
+
+private data class AppInventory(val apps: List<InstalledApp>, val usesStorage: Boolean)
 
 @AndroidEntryPoint
 class AppsActivity : ComponentActivity() {
@@ -132,7 +168,9 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
     }
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var apps by remember { mutableStateOf<List<InstalledApp>?>(null) }
+    var inventory by remember { mutableStateOf<AppInventory?>(null) }
+    val apps = inventory?.apps
+    val usesStorage = inventory?.usesStorage == true
     var failed by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -148,10 +186,12 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
     LaunchedEffect(lifecycle, reload) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val result = withContext(Dispatchers.IO) {
-                runCatching { context.packageManager.readInstalledApps() }
+                val useStorage = Build.VERSION.SDK_INT >= 26 && context.hasUsageAccess()
+                runCatching { AppInventory(context.readInstalledApps(useStorage), useStorage) }
+                    .also { currentCoroutineContext().ensureActive() }
             }
             failed = result.isFailure
-            result.onSuccess { apps = it }
+            result.onSuccess { inventory = it }
         }
     }
     val visible = remember(apps, query, filter, sort) {
@@ -163,7 +203,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             AppSort.NAME -> filtered
             AppSort.NEWEST -> filtered.sortedByDescending { it.installed }
             AppSort.OLDEST -> filtered.sortedBy { if (it.installed > 0) it.installed else Long.MAX_VALUE }
-            AppSort.SIZE -> filtered.sortedByDescending { it.apkBytes ?: -1L }
+            AppSort.SIZE -> filtered.sortedByDescending { it.sizeBytes ?: -1L }
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = dimensionResource(R.dimen.padding_screen))) {
@@ -198,13 +238,13 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                 IconButton(shapes = IconButtonDefaults.shapes(), onClick = { sortMenuOpen = true }) {
                     Icon(
                         Icons.AutoMirrored.Outlined.Sort,
-                        contentDescription = stringResource(R.string.apps_sort_by, stringResource(sort.label)),
+                        contentDescription = stringResource(R.string.apps_sort_by, stringResource(sort.label(usesStorage))),
                     )
                 }
                 DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
                     AppSort.entries.forEach { option ->
                         DropdownMenuItem(
-                            text = { Text(stringResource(option.label)) },
+                            text = { Text(stringResource(option.label(usesStorage))) },
                             trailingIcon = {
                                 if (sort == option) Icon(Icons.Outlined.Check, contentDescription = null)
                             },
@@ -228,6 +268,10 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             trailingIcon = { ClearInput(query) { query = "" } },
         )
         SpacerPadding()
+        if (Build.VERSION.SDK_INT >= 26 && inventory != null && !usesStorage && !preferences.appsStorageTipDismissed) {
+            UsageAccessTip(onDismiss = vm::dismissAppsStorageTip)
+            SpacerPadding()
+        }
         LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (failed) item {
                 Text(stringResource(R.string.apps_load_failed))
@@ -254,7 +298,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                                 style = MaterialTheme.typography.bodySmall)
                             if (sort == AppSort.SIZE) {
                                 Text(
-                                    app.apkBytes?.let { Formatter.formatFileSize(context, it) }
+                                    app.sizeBytes?.let { Formatter.formatFileSize(context, it) }
                                         ?: stringResource(R.string.apps_unavailable),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
@@ -267,7 +311,33 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         }
     }
     apps?.firstOrNull { it.packageName == selectedPackage }?.let { app ->
-        AppDetails(app, useGooglePlay = preferences.useGooglePlay) { selectedPackage = null }
+        AppDetails(app, usesStorage, useGooglePlay = preferences.useGooglePlay) { selectedPackage = null }
+    }
+}
+
+@Composable
+private fun UsageAccessTip(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.apps_storage_tip))
+                TextButton(onClick = {
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(context, R.string.apps_usage_settings_unavailable, Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text(stringResource(R.string.apps_usage_settings)) }
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.apps_dismiss_storage_tip))
+            }
+        }
     }
 }
 
@@ -285,10 +355,10 @@ private fun AppIcon(app: InstalledApp) {
 }
 
 @Composable
-private fun AppDetails(app: InstalledApp, useGooglePlay: Boolean, onDismiss: () -> Unit) {
+private fun AppDetails(app: InstalledApp, usesStorage: Boolean, useGooglePlay: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val unknown = stringResource(R.string.apps_unavailable)
-    val size = app.apkBytes?.let { Formatter.formatFileSize(context, it) } ?: unknown
+    val size = app.sizeBytes?.let { Formatter.formatFileSize(context, it) } ?: unknown
     fun date(time: Long): String =
         if (time > 0) DateFormat.getDateTimeInstance().format(Date(time)) else unknown
 
@@ -344,9 +414,9 @@ private fun AppDetails(app: InstalledApp, useGooglePlay: Boolean, onDismiss: () 
                         }
                         HorizontalDivider()
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.apps_apk_size, size))
+                            Text(stringResource(if (usesStorage) R.string.apps_storage_size else R.string.apps_apk_size, size))
                             Text(
-                                stringResource(R.string.apps_size_note),
+                                stringResource(if (usesStorage) R.string.apps_storage_size_note else R.string.apps_size_note),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
