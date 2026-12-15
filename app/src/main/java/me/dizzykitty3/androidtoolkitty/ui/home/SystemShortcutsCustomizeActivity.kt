@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,7 +26,6 @@ import me.dizzykitty3.androidtoolkitty.home.systemShortcutDefinitions
 import me.dizzykitty3.androidtoolkitty.ui.settings.SettingsSection
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.CustomHideCardSettingSwitch
-import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.SpacerPadding
 
 @AndroidEntryPoint
@@ -71,26 +73,30 @@ private fun SystemShortcutsPinOptionsComposable() {
             }
 
         }
-        SectionSpacePadding()
-
-        FilledTonalButton(
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                systemShortcutDefinitions.forEach { shortcut ->
-                    vm.saveShownState(shortcut.shortcutType, true)
-                }
-            }) {
-            Text(stringResource(R.string.show_all_shortcuts))
-        }
         SpacerPadding()
-        FilledTonalButton(
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                systemShortcutDefinitions.forEach { shortcut ->
-                    vm.saveShownState(shortcut.shortcutType, false)
-                }
-            }) {
-            Text(stringResource(R.string.hide_all_shortcuts))
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilledTonalButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    systemShortcutDefinitions.forEach { shortcut ->
+                        vm.saveShownState(shortcut.shortcutType, true)
+                    }
+                }) {
+                Text(stringResource(R.string.show_all_shortcuts))
+            }
+            FilledTonalButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    systemShortcutDefinitions.forEach { shortcut ->
+                        vm.saveShownState(shortcut.shortcutType, false)
+                    }
+                }) {
+                Text(stringResource(R.string.hide_all_shortcuts))
+            }
         }
     }
 }

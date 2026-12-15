@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Apps
@@ -55,7 +57,6 @@ import me.dizzykitty3.androidtoolkitty.uicomponents.ExpressiveChoiceGroup
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.CustomHideCardSettingSwitch
 import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsRow
-import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.SpacerPadding
 
 @AndroidEntryPoint
@@ -158,7 +159,7 @@ private fun CustomizeHomeComposable() {
                 }
             }
         }
-        SectionSpacePadding()
+        SpacerPadding()
 
         if (orderMode) {
             if (cards.isNotEmpty()) {
@@ -168,33 +169,36 @@ private fun CustomizeHomeComposable() {
                 }) { Text(stringResource(R.string.reset_home_card_order)) }
             }
         } else {
-            FilledTonalButton(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    homeCardDefinitions.forEach { card ->
-                        vm.saveShownState(
-                            card.id.preferenceKey,
-                            true
-                        )
-                    }
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.show_all_cards))
-            }
-            SpacerPadding()
-
-            FilledTonalButton(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    homeCardDefinitions.forEach { card ->
-                        vm.saveShownState(
-                            card.id.preferenceKey,
-                            false
-                        )
+                FilledTonalButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        homeCardDefinitions.forEach { card ->
+                            vm.saveShownState(
+                                card.id.preferenceKey,
+                                true
+                            )
+                        }
                     }
+                ) {
+                    Text(stringResource(R.string.show_all_cards))
                 }
-            ) {
-                Text(stringResource(R.string.hide_all_cards))
+                FilledTonalButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        homeCardDefinitions.forEach { card ->
+                            vm.saveShownState(
+                                card.id.preferenceKey,
+                                false
+                            )
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.hide_all_cards))
+                }
             }
         }
     }
