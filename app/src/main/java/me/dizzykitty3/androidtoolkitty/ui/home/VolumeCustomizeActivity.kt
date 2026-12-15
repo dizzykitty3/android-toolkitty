@@ -7,7 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -24,11 +26,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -143,18 +147,21 @@ private fun VolumeCustomizeComposable(slot: Int) {
         SpacerPadding()
         SpacerPadding()
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.weight(1F)) {
-                TextButton(
-                    enabled = !saving,
-                    onClick = { morePreciseSlider = !morePreciseSlider }) {
-                    Text(
-                        text = stringResource(if (morePreciseSlider) R.string.precise_on else R.string.precise_off),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                enabled = !saving,
+                onClick = { morePreciseSlider = !morePreciseSlider }) {
+                Text(
+                    text = stringResource(if (morePreciseSlider) R.string.precise_on else R.string.precise_off),
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
-            Row {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 Button(
                     enabled = !saving && validation == VolumeSaveResult.SAVED,
                     onClick = {
