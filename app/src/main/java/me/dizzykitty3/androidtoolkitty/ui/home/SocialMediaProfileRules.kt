@@ -42,7 +42,7 @@ private val numbersOnlyPlatforms = setOf(
     URLUtils.Platform.GOOGLE_ISSUE_TRACKER,
 )
 
-private fun numbersOnlyPlatform(platform: URLUtils.Platform): Boolean =
+internal fun numbersOnlyPlatform(platform: URLUtils.Platform): Boolean =
     platform in numbersOnlyPlatforms
 
 internal fun isInvalidNotNumbersOnly(platform: URLUtils.Platform, username: String): Boolean =
@@ -61,3 +61,14 @@ internal fun isValid(platform: URLUtils.Platform, username: String): Boolean =
 
 internal fun isCaseSensitive(platform: URLUtils.Platform): Boolean =
     platform == URLUtils.Platform.LIT_LINK
+
+internal val sitePlatforms = URLUtils.Platform.entries.filterNot {
+    it == URLUtils.Platform.YOUTUBE_SEARCH || it == URLUtils.Platform.BILIBILI_SEARCH
+}
+
+internal fun selectedSite(index: Int): URLUtils.Platform =
+    URLUtils.Platform.entries[normalizedPlatformIndex(index)].takeIf { it in sitePlatforms }
+        ?: sitePlatforms.first()
+
+internal fun normalizedPlatformIndex(index: Int): Int =
+    index.coerceIn(0, URLUtils.Platform.entries.lastIndex)

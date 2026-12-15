@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import me.dizzykitty3.androidtoolkitty.utils.SearchEngine
 import me.dizzykitty3.androidtoolkitty.utils.VideoSearchEngine
 import me.dizzykitty3.androidtoolkitty.utils.VolumeSaveResult
+import me.dizzykitty3.androidtoolkitty.utils.SearchTarget
 import java.io.IOException
 import javax.inject.Inject
 
@@ -69,6 +70,14 @@ class SettingsViewModel @Inject constructor(
     fun setUseGooglePlay(enabled: Boolean) {
         updateSettings { setUseGooglePlay(enabled) }
     }
+
+    fun setSearchCategory(category: SearchHistory) = updateSettings { setSearchCategory(category) }
+
+    fun selectSearchTarget(target: SearchTarget) = updateSettings { selectSearchTarget(target) }
+
+    fun addSearchEngine(name: String, template: String) = updateSettings { addSearchEngine(name, template) }
+
+    fun removeSearchEngine(id: String) = updateSettings { removeSearchEngine(id) }
 
     fun setSearchEngine(engine: SearchEngine) {
         updateSettings { setSearchEngine(engine) }

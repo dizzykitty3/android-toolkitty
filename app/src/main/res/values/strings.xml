@@ -78,6 +78,9 @@
     <string name="pixiv_uuid">pixiv (UUID)</string>
     <string name="v2ex">V2EX</string>
     <string name="bilibili_uuid">bilibili (UUID)</string>
+    <string name="search_web">Web</string>
+    <string name="search_sites">Sites</string>
+    <string name="site_id">ID</string>
     <string name="webpage">Webpage</string>
     <string name="instagram">Instagram</string>
     <string name="facebook">Facebook</string>
@@ -183,7 +186,15 @@
     <string name="vpn">VPN</string>
     <string name="search_settings">Search settings</string>
     <string name="search_engine">Search engine</string>
-    <string name="video_search_engine">Video search engine</string>
+    <string name="default_search_engine">Default search engine</string>
+    <string name="add_engine">Add search engine</string>
+    <string name="engine_name">Name</string>
+    <string name="engine_url">Search URL</string>
+    <string name="engine_hint">Use {query} for the search term, for example https://example.com/search?q={query}</string>
+    <string name="engine_missing">This search engine is no longer available.</string>
+    <string name="remove_engine">Remove %1$s?</string>
+    <string name="discard_engine">Discard this search engine draft?</string>
+    <string name="discard_engine_action">Discard</string>
     <string name="search_preferences">Search preferences</string>
     <string name="google">Google</string>
     <string name="bing">Bing</string>

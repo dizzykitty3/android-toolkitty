@@ -70,7 +70,7 @@ class SearchHistoryActivity : ComponentActivity() {
 private fun SearchHistory.title(): Int = when (this) {
     SearchHistory.QUERY -> R.string.search
     SearchHistory.WEBPAGE -> R.string.webpage
-    SearchHistory.PROFILE -> R.string.social_finder
+    SearchHistory.PROFILE -> R.string.search_sites
     SearchHistory.APPS -> R.string.check_app_on_market
 }
 
@@ -93,8 +93,15 @@ private fun Context.openHistory(kind: SearchHistory, record: String, settings: U
     when (kind) {
         SearchHistory.QUERY -> {
             val query = record.substringAfter(':')
-            if (record.startsWith("video:")) searchOnVideoPlatform(query, settings.videoSearchEngine)
-            else openSearch(query, settings.searchEngine)
+            when (val id = record.substringBefore(':')) {
+                "video" -> searchOnVideoPlatform(query, settings.videoSearchEngine)
+                "web" -> openSearch(query, settings.searchEngine)
+                else -> {
+                    val target = settings.targets.firstOrNull { it.id == id }
+                    if (target != null) target.search(this, query)
+                    else android.widget.Toast.makeText(this, R.string.engine_missing, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
         }
         SearchHistory.WEBPAGE -> openURL(record)
         SearchHistory.PROFILE -> record.platform()?.let { openURL(toProfileFullURL(it, record.substringAfter(':'))) }

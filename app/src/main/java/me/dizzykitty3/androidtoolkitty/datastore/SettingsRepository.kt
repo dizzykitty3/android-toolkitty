@@ -18,6 +18,8 @@ import me.dizzykitty3.androidtoolkitty.S_ABOUT_PHONE
 import me.dizzykitty3.androidtoolkitty.S_SEARCH_SETTINGS
 import me.dizzykitty3.androidtoolkitty.S_DISPLAY
 import me.dizzykitty3.androidtoolkitty.S_SOUND
+import me.dizzykitty3.androidtoolkitty.utils.SearchTarget
+import java.util.UUID
 import javax.inject.Inject
 
 @Serializable
@@ -56,6 +58,10 @@ class SettingsRepository @Inject constructor(
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val AUTO_CLEAR_CLIPBOARD = booleanPreferencesKey("auto_clear_clipboard")
         val USE_GOOGLE_PLAY = booleanPreferencesKey("use_google_play")
+        val SEARCH_CATEGORY = stringPreferencesKey("search_category")
+        val CUSTOM_ENGINES = stringPreferencesKey("custom_search_engines")
+        val DEFAULT_ENGINE = stringPreferencesKey("default_search_engine")
+        val VIDEO_SELECTED = booleanPreferencesKey("video_selected")
         val SEARCH_ENGINE = stringPreferencesKey("search_engine")
         val VIDEO_SEARCH_ENGINE = stringPreferencesKey("video_search_engine")
 
@@ -83,6 +89,12 @@ class SettingsRepository @Inject constructor(
             autoClearClipboard = preferences[PreferenceKeys.AUTO_CLEAR_CLIPBOARD]
                 ?: defaults.autoClearClipboard,
             useGooglePlay = preferences[PreferenceKeys.USE_GOOGLE_PLAY] ?: defaults.useGooglePlay,
+            searchCategory = SearchHistory.entries.firstOrNull {
+                it.name == preferences[PreferenceKeys.SEARCH_CATEGORY]
+            } ?: defaults.searchCategory,
+            customEngines = preferences.customEngines(),
+            defaultEngineId = preferences[PreferenceKeys.DEFAULT_ENGINE],
+            legacyVideoSelected = preferences[PreferenceKeys.VIDEO_SELECTED] ?: false,
             searchEngine = preferences[PreferenceKeys.SEARCH_ENGINE]
                 ?.let(SearchEngine::fromStoredName)
                 ?: defaults.searchEngine,
@@ -166,6 +178,34 @@ class SettingsRepository @Inject constructor(
     suspend fun setUseGooglePlay(enabled: Boolean) =
         setPreference(PreferenceKeys.USE_GOOGLE_PLAY, enabled)
 
+    suspend fun setSearchCategory(category: SearchHistory) =
+        setPreference(PreferenceKeys.SEARCH_CATEGORY, category.name)
+
+    private fun Preferences.customEngines(): List<SearchTarget.Custom> =
+        this[PreferenceKeys.CUSTOM_ENGINES]?.let { Json.decodeFromString(it) } ?: emptyList()
+
+    suspend fun selectSearchTarget(target: SearchTarget) =
+        setPreference(PreferenceKeys.DEFAULT_ENGINE, target.id)
+
+    suspend fun addSearchEngine(name: String, template: String) {
+        if (name.isBlank() || template.isBlank()) return
+        val engine = SearchTarget.Custom(UUID.randomUUID().toString(), name.trim(), template.trim())
+        dataStore.edit {
+            it[PreferenceKeys.CUSTOM_ENGINES] = Json.encodeToString(it.customEngines() + engine)
+        }
+    }
+
+    suspend fun removeSearchEngine(id: String) {
+        dataStore.edit {
+            val engines = it.customEngines()
+            if (engines.none { engine -> engine.id == id }) return@edit
+            it[PreferenceKeys.CUSTOM_ENGINES] = Json.encodeToString(engines.filterNot { engine -> engine.id == id })
+            if (it[PreferenceKeys.DEFAULT_ENGINE] == id) {
+                it[PreferenceKeys.DEFAULT_ENGINE] = SearchEngine.GOOGLE.name
+            }
+        }
+    }
+
     suspend fun setSearchEngine(engine: SearchEngine) =
         setPreference(PreferenceKeys.SEARCH_ENGINE, engine.name)
 
@@ -237,6 +277,10 @@ class SettingsRepository @Inject constructor(
 data class UserSettings(
     val dynamicColor: Boolean,
     val autoClearClipboard: Boolean,
+    val searchCategory: SearchHistory,
+    val customEngines: List<SearchTarget.Custom> = emptyList(),
+    val defaultEngineId: String? = null,
+    val legacyVideoSelected: Boolean = false,
     val searchEngine: SearchEngine,
     val videoSearchEngine: VideoSearchEngine,
     val doNotRememberLastSearch: Boolean,
@@ -254,6 +298,11 @@ data class UserSettings(
     val appsSort: String = "NAME",
     val searchHistory: Map<SearchHistory, List<String>> = emptyMap(),
 ) {
+    val targets get() = SearchTarget.builtIns + customEngines
+    val defaultEngine: SearchTarget
+        get() = targets.firstOrNull { it.id == defaultEngineId }
+            ?: if (legacyVideoSelected) SearchTarget.Video(videoSearchEngine) else SearchTarget.Web(searchEngine)
+
     fun isShown(itemKey: String): Boolean = shownItemStates[itemKey]
         ?: (!itemKey.startsWith("setting_") || itemKey in defaultPinnedShortcuts)
 
@@ -263,6 +312,7 @@ data class UserSettings(
         fun default(): UserSettings = UserSettings(
             dynamicColor = true,
             autoClearClipboard = false,
+            searchCategory = SearchHistory.QUERY,
             searchEngine = SearchEngine.GOOGLE,
             videoSearchEngine = VideoSearchEngine.YOUTUBE,
             doNotRememberLastSearch = false,

@@ -5,12 +5,24 @@ import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -33,8 +45,7 @@ import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.CustomSwitchRow
 import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsRow
-import me.dizzykitty3.androidtoolkitty.utils.SearchEngine
-import me.dizzykitty3.androidtoolkitty.utils.VideoSearchEngine
+import me.dizzykitty3.androidtoolkitty.utils.SearchTarget
 
 @AndroidEntryPoint
 class SearchSettingsActivity : ComponentActivity() {
@@ -63,36 +74,48 @@ private fun SearchSettings() {
     val haptic = LocalHapticFeedback.current
     val state by viewModel.settingsState.collectAsStateWithLifecycle()
 
-    SettingsSection(R.string.search_engine, selectable = true) {
-        SearchEngine.entries.forEach { engine ->
+    val context = LocalContext.current
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = state.defaultEngine
+    SettingsSection(R.string.default_search_engine, selectable = true) {
+        state.targets.forEach { target ->
             SettingsRadioRow(
-                title = engine.title,
-                isSelected = state.searchEngine == engine,
-                onClick = { viewModel.setSearchEngine(engine) },
+                title = target.label(context),
+                isSelected = selected == target,
+                onClick = { viewModel.selectSearchTarget(target) },
+                onRemove = if (target is SearchTarget.Custom) ({ removing = target.id }) else null,
             )
         }
     }
-
-    SectionSpacePadding()
-    SettingsSection(R.string.video_search_engine, selectable = true) {
-        VideoSearchEngine.entries.forEach { engine ->
-            SettingsRadioRow(
-                title = engine.title,
-                isSelected = state.videoSearchEngine == engine,
-                onClick = { viewModel.setVideoSearchEngine(engine) },
-            )
-        }
+    Spacer(Modifier.height(8.dp))
+    FilledTonalButton(onClick = { adding = true }) {
+        Text(stringResource(R.string.add_engine))
+    }
+    if (adding) {
+        AddEngineDialog(onClose = { adding = false }, onSave = viewModel::addSearchEngine)
+    }
+    state.customEngines.firstOrNull { it.id == removing }?.let { engine ->
+        ConfirmEngineAction(
+            title = stringResource(R.string.remove_engine, engine.name),
+            action = stringResource(R.string.remove),
+            onCancel = { removing = null },
+            onConfirm = {
+                viewModel.removeSearchEngine(engine.id)
+                removing = null
+            }
+        )
     }
 
     SectionSpacePadding()
     SettingsSection(R.string.app_store, selectable = true) {
         SettingsRadioRow(
-            title = R.string.open_on_google_play,
+            title = stringResource(R.string.open_on_google_play),
             isSelected = state.useGooglePlay,
             onClick = { viewModel.setUseGooglePlay(true) },
         )
         SettingsRadioRow(
-            title = R.string.open_on_other_markets,
+            title = stringResource(R.string.open_on_other_markets),
             isSelected = !state.useGooglePlay,
             onClick = { viewModel.setUseGooglePlay(false) },
         )
@@ -112,7 +135,8 @@ private fun SearchSettings() {
 
 @Composable
 private fun SettingsRadioRow(
-    @StringRes title: Int,
+    title: String,
+    onRemove: (() -> Unit)? = null,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -129,8 +153,75 @@ private fun SettingsRadioRow(
             },
         ),
     ) {
-        Text(stringResource(title), modifier = Modifier.weight(1f))
+        Text(title, modifier = Modifier.weight(1f))
+        if (onRemove != null) {
+            TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
+        }
         Spacer(Modifier.width(16.dp))
         RadioButton(selected = isSelected, onClick = null)
     }
+}
+
+@Composable
+private fun AddEngineDialog(onClose: () -> Unit, onSave: (String, String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
+    var discarding by rememberSaveable { mutableStateOf(false) }
+    val cancel = {
+        if (name.isEmpty() && url.isEmpty()) onClose() else discarding = true
+    }
+    AlertDialog(
+        onDismissRequest = cancel,
+        title = { Text(stringResource(R.string.add_engine)) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.engine_name)) },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text(stringResource(R.string.engine_url)) },
+                    supportingText = { Text(stringResource(R.string.engine_hint)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && url.isNotBlank(),
+                onClick = {
+                    onSave(name, url)
+                    onClose()
+                }
+            ) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = cancel) { Text(stringResource(android.R.string.cancel)) }
+        }
+    )
+    if (discarding) {
+        ConfirmEngineAction(
+            title = stringResource(R.string.discard_engine),
+            action = stringResource(R.string.discard_engine_action),
+            onCancel = { discarding = false },
+            onConfirm = onClose,
+        )
+    }
+}
+
+@Composable
+private fun ConfirmEngineAction(title: String, action: String, onCancel: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(title) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(action) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
+    )
 }

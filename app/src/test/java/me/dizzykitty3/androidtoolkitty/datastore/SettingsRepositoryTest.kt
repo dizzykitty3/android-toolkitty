@@ -17,6 +17,8 @@ import me.dizzykitty3.androidtoolkitty.utils.VideoSearchEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import me.dizzykitty3.androidtoolkitty.utils.SearchTarget
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -302,6 +304,29 @@ class SettingsRepositoryTest {
         assertFalse(settings.isShown("setting_vpn"))
         assertEquals(mapOf("setting_vpn" to false), settings.shownItemStates)
         assertEquals(true, settings.isShown("unrelated_key"))
+    }
+
+    @Test
+    fun searchSelection_usesOneDefaultAndAllowsUnvalidatedTemplates() = runTest {
+        val file = newPreferencesFile()
+        val repository = SettingsRepository(
+            PreferenceDataStoreFactory.create(scope = backgroundScope) { file },
+        )
+        repository.setSearchCategory(SearchHistory.PROFILE)
+        val video = SearchTarget.Video(VideoSearchEngine.BILIBILI)
+        repository.selectSearchTarget(video)
+        repository.addSearchEngine("Test", "not a url")
+        val state = repository.settingsFlow.first()
+        assertEquals(SearchHistory.PROFILE, state.searchCategory)
+        assertEquals(video, state.defaultEngine)
+        val engine = state.customEngines.single()
+        assertEquals("not a url", engine.template)
+        repository.selectSearchTarget(engine)
+        assertEquals(engine, repository.settingsFlow.first().defaultEngine)
+        repository.removeSearchEngine(engine.id)
+        val updated = repository.settingsFlow.first()
+        assertTrue(updated.customEngines.isEmpty())
+        assertEquals(SearchTarget.Web(SearchEngine.GOOGLE), updated.defaultEngine)
     }
 
     @Test

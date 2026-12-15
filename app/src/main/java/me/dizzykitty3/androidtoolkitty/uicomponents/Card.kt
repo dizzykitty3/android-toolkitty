@@ -37,6 +37,7 @@ fun BaseCard(
     icon: ImageVector? = null,
     hasShowMore: Boolean = false,
     onClick: (() -> Unit)? = null,
+    headerAction: (@Composable () -> Unit)? = null,
     content: (@Composable () -> Unit)? = null
 ) {
     BaseCard(
@@ -44,6 +45,7 @@ fun BaseCard(
         icon = icon,
         hasShowMore = hasShowMore,
         onClick = onClick,
+        headerAction = headerAction,
         content = content
     )
 }
@@ -54,6 +56,7 @@ fun BaseCard(
     icon: ImageVector? = null,
     hasShowMore: Boolean = false,
     onClick: (() -> Unit)? = null,
+    headerAction: (@Composable () -> Unit)? = null,
     content: (@Composable () -> Unit)? = null
 ) {
     val view = LocalView.current
@@ -90,7 +93,9 @@ fun BaseCard(
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     modifier = Modifier.weight(1f),
                 )
-                if (hasShowMore) {
+                if (headerAction != null) {
+                    headerAction()
+                } else if (hasShowMore) {
                     FilledTonalIconButton(
                         shapes = IconButtonDefaults.shapes(),
                         onClick = {

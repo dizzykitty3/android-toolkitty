@@ -6,6 +6,13 @@ import org.junit.Test
 class SearchUrlRulesTest {
 
     @Test
+    fun completeWebpageUrl_preservesSchemeAndPath() {
+        assertEquals("http://bbc.co.uk/news?q=a#b", completeWebpageUrl("bbc/news?q=a#b", HTTP))
+        assertEquals("https://localhost:8080", completeWebpageUrl("localhost:8080"))
+        assertEquals("http://example.org", completeWebpageUrl("http://example.org"))
+    }
+
+    @Test
     fun normalizeUrlInput_convertsPeriodsAndWhitespaceToPeriods() {
         assertEquals("example.com.profile", normalizeUrlInput("example。com profile"))
         assertEquals("example.com.profile", normalizeUrlInput("example.com　profile"))

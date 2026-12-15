@@ -37,6 +37,14 @@ import org.robolectric.shadows.ShadowToast
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class IntentUtilsTest {
+    @Test
+    fun customSearch_encodesOnlyTheQuery() {
+        val engine = SearchTarget.Custom("test", "Example", "https://example.org/?q={query}&lang=en")
+        assertEquals("https://example.org/?q=a%20%26%20b&lang=en", engine.url("a & b"))
+        assertEquals("q=%23", engine.copy(template = "q=%s").url("#"))
+        assertEquals("q=%2B", engine.copy(template = "q=").url("+"))
+    }
+
 
     @After
     fun resetToasts() {
