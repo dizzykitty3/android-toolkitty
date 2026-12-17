@@ -187,8 +187,14 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
 
     LaunchedEffect(lifecycle, reload) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val useStorage = withContext(Dispatchers.IO) {
+                Build.VERSION.SDK_INT >= 26 && context.hasUsageAccess()
+            }
+            if (inventory?.usesStorage != useStorage || failed) {
+                inventory = null
+                failed = false
+            }
             val result = withContext(Dispatchers.IO) {
-                val useStorage = Build.VERSION.SDK_INT >= 26 && context.hasUsageAccess()
                 runCatching { AppInventory(context.readInstalledApps(useStorage), useStorage) }
                     .also { currentCoroutineContext().ensureActive() }
             }
