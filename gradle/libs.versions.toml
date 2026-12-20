@@ -1,7 +1,7 @@
 [versions]
 aboutLibraries = "15.3.0"
 accompanist = "0.37.3"
-activity = "1.13.0"
+activity = "1.13.1"
 agp = "9.5.3"
 compose = "1.7.8"
 composeBOM = "2026.12.00"
