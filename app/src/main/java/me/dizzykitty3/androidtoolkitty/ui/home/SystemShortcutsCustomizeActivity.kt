@@ -22,6 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
+import me.dizzykitty3.androidtoolkitty.home.availableSystemShortcuts
 import me.dizzykitty3.androidtoolkitty.home.systemShortcutDefinitions
 import me.dizzykitty3.androidtoolkitty.ui.settings.SettingsSection
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
@@ -57,11 +58,10 @@ private fun SystemShortcutsPinOptionsComposable() {
     Column {
         val haptic = LocalHapticFeedback.current
 
-        SpacerPadding()
-
-        SettingsSection {
-            systemShortcutDefinitions.forEach { shortcut ->
-                if (shortcut.isAvailable()) {
+        availableSystemShortcuts().groupBy { it.category }.forEach { (category, shortcuts) ->
+            SpacerPadding()
+            SettingsSection(category.title) {
+                shortcuts.forEach { shortcut ->
                     CustomHideCardSettingSwitch(
                         text = shortcut.title,
                         isChecked = state.isShown(shortcut.shortcutType)
@@ -71,7 +71,6 @@ private fun SystemShortcutsPinOptionsComposable() {
                     }
                 }
             }
-
         }
         SpacerPadding()
 

@@ -229,7 +229,11 @@
     <string name="convert_to_ascii_values">Convert to ASCII values</string>
     <string name="character_codes">Character codes</string>
     <string name="unix_timestamp">Unix timestamp</string>
-    <string name="current_unix_timestamp_in_seconds">Current Unix timestamp in seconds:</string>
+    <string name="unix_seconds">Unix timestamp (seconds)</string>
+    <string name="utc_time">UTC time</string>
+    <string name="zoned_time">Zoned time (%1$s)</string>
+    <string name="invalid_time_example">Invalid time. Try %1$s</string>
+    <string name="use_current_time">Use current time</string>
     <string name="maps">Maps</string>
     <string name="latitude">Latitude</string>
     <string name="longitude">Longitude</string>

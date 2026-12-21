@@ -1,17 +1,17 @@
 package me.dizzykitty3.androidtoolkitty.ui.settings
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -75,7 +75,15 @@ private fun SearchSettings() {
     val state by viewModel.settingsState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
-    var adding by rememberSaveable { mutableStateOf(false) }
+    val addEngine = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val data = result.data ?: return@rememberLauncherForActivityResult
+            viewModel.addSearchEngine(
+                data.getStringExtra(AddSearchEngineActivity.NAME).orEmpty(),
+                data.getStringExtra(AddSearchEngineActivity.URL).orEmpty(),
+            )
+        }
+    }
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = state.defaultEngine
     SettingsSection(R.string.default_search_engine, selectable = true) {
@@ -89,11 +97,11 @@ private fun SearchSettings() {
         }
     }
     SpacerPadding()
-    FilledTonalButton(onClick = { adding = true }) {
+    FilledTonalButton(
+        shapes = ButtonDefaults.shapes(),
+        onClick = { addEngine.launch(Intent(context, AddSearchEngineActivity::class.java)) },
+    ) {
         Text(stringResource(R.string.add_engine))
-    }
-    if (adding) {
-        AddEngineDialog(onClose = { adding = false }, onSave = viewModel::addSearchEngine)
     }
     state.customEngines.firstOrNull { it.id == removing }?.let { engine ->
         ConfirmEngineAction(
@@ -155,7 +163,7 @@ private fun SettingsRadioRow(
     ) {
         Text(title, modifier = Modifier.weight(1f))
         if (onRemove != null) {
-            TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
+            TextButton(shapes = ButtonDefaults.shapes(), onClick = onRemove) { Text(stringResource(R.string.remove)) }
         }
         Spacer(Modifier.width(16.dp))
         RadioButton(selected = isSelected, onClick = null)
@@ -163,65 +171,11 @@ private fun SettingsRadioRow(
 }
 
 @Composable
-private fun AddEngineDialog(onClose: () -> Unit, onSave: (String, String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var url by rememberSaveable { mutableStateOf("") }
-    var discarding by rememberSaveable { mutableStateOf(false) }
-    val cancel = {
-        if (name.isEmpty() && url.isEmpty()) onClose() else discarding = true
-    }
-    AlertDialog(
-        onDismissRequest = cancel,
-        title = { Text(stringResource(R.string.add_engine)) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.engine_name)) },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = url,
-                    onValueChange = { url = it },
-                    label = { Text(stringResource(R.string.engine_url)) },
-                    supportingText = { Text(stringResource(R.string.engine_hint)) },
-                    singleLine = true,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = name.isNotBlank() && url.isNotBlank(),
-                onClick = {
-                    onSave(name, url)
-                    onClose()
-                }
-            ) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = cancel) { Text(stringResource(android.R.string.cancel)) }
-        }
-    )
-    if (discarding) {
-        ConfirmEngineAction(
-            title = stringResource(R.string.discard_engine),
-            action = stringResource(R.string.discard_engine_action),
-            onCancel = { discarding = false },
-            onConfirm = onClose,
-        )
-    }
-}
-
-@Composable
-private fun ConfirmEngineAction(title: String, action: String, onCancel: () -> Unit, onConfirm: () -> Unit) {
+internal fun ConfirmEngineAction(title: String, action: String, onCancel: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(title) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(action) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { TextButton(shapes = ButtonDefaults.shapes(), onClick = onConfirm) { Text(action) } },
+        dismissButton = { TextButton(shapes = ButtonDefaults.shapes(), onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
     )
 }

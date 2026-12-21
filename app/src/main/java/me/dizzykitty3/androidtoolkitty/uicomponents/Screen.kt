@@ -39,10 +39,11 @@ fun BaseScreen(
     @StringRes title: Int,
     dynamicColor: Boolean,
     actions: @Composable () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     BaseScaffold(dynamicColor = dynamicColor) {
-        Screen(screenTitle = stringResource(title), actions = actions, content = content)
+        Screen(screenTitle = stringResource(title), actions = actions, onBack = onBack, content = content)
     }
 }
 
@@ -109,6 +110,7 @@ fun Screen(
 fun Screen(
     screenTitle: String = "",
     actions: @Composable () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val screenPadding = dimensionResource(R.dimen.padding_screen)
@@ -117,7 +119,7 @@ fun Screen(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.padding(horizontal = screenPadding).widthIn(max = maxWidth).fillMaxWidth()) {
             TopPadding()
-            TopBar(screenTitle, actions = actions)
+            TopBar(screenTitle, onBack = onBack, actions = actions)
             LazyColumn {
                 item { content() }
                 item { BottomPadding() }
@@ -170,7 +172,7 @@ fun TopBar(screenTitle: String = "", navController: NavHostController) {
 fun TopBar(@StringRes screenTitle: Int) = TopBar(stringResource(screenTitle))
 
 @Composable
-fun TopBar(screenTitle: String = "", actions: @Composable () -> Unit = {}) {
+fun TopBar(screenTitle: String = "", onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
     val haptic = LocalHapticFeedback.current
     val activity = LocalActivity.current
 
@@ -186,7 +188,7 @@ fun TopBar(screenTitle: String = "", actions: @Composable () -> Unit = {}) {
             ),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                activity?.finish()
+                if (onBack != null) onBack() else activity?.finish()
             },
         ) {
             Icon(
