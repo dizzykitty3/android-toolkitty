@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.core.graphics.drawable.toBitmap
@@ -85,6 +87,7 @@ private data class InstalledApp(
 
 private enum class AppSort(val label: Int) {
     NAME(R.string.apps_sort_name),
+    PACKAGE_NAME(R.string.apps_sort_package_name),
     NEWEST(R.string.apps_sort_newest),
     OLDEST(R.string.apps_sort_oldest),
     SIZE(R.string.apps_sort_size),
@@ -209,6 +212,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         }
         when (sort) {
             AppSort.NAME -> filtered
+            AppSort.PACKAGE_NAME -> filtered.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.packageName })
             AppSort.NEWEST -> filtered.sortedByDescending { it.installed }
             AppSort.OLDEST -> filtered.sortedBy { if (it.installed > 0) it.installed else Long.MAX_VALUE }
             AppSort.SIZE -> filtered.sortedByDescending { it.sizeBytes ?: -1L }
@@ -301,19 +305,29 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
                     ) {
                         AppIcon(app)
                         Column(Modifier.weight(1f)) {
-                            Text(app.name, style = MaterialTheme.typography.titleMedium)
-                            Text(app.packageName, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                text = stringResource(R.string.apps_list_sdk_and_version,
-                                    app.info.targetSdkVersion, app.version.ifBlank { app.versionCode.toString() }),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            if (sort == AppSort.SIZE) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 Text(
-                                    app.sizeBytes?.let { Formatter.formatFileSize(context, it) }
-                                        ?: stringResource(R.string.apps_unavailable),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    app.name,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
+                                Text(
+                                    app.version.ifBlank { app.versionCode.toString() },
+                                    modifier = Modifier.widthIn(max = 144.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text(app.packageName, style = MaterialTheme.typography.bodySmall)
+                            appSortDetail(app, sort)?.let { detail ->
+                                Text(detail, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -351,6 +365,21 @@ private fun UsageAccessTip(onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun appSortDetail(app: InstalledApp, sort: AppSort): String? {
+    val detail = when (sort) {
+        AppSort.NAME, AppSort.PACKAGE_NAME -> return null
+        AppSort.NEWEST, AppSort.OLDEST -> {
+            if (app.installed > 0) {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(app.installed))
+            } else null
+        }
+        AppSort.SIZE -> app.sizeBytes?.let { Formatter.formatFileSize(LocalContext.current, it) }
+        AppSort.TARGET_SDK_LOW -> stringResource(R.string.apps_list_target_sdk, app.info.targetSdkVersion)
+    }
+    return detail ?: stringResource(R.string.apps_unavailable)
 }
 
 @Composable
