@@ -37,6 +37,7 @@ import me.dizzykitty3.androidtoolkitty.uicomponents.LabelAndValueTextRow
 import me.dizzykitty3.androidtoolkitty.uicomponents.LabelText
 import me.dizzykitty3.androidtoolkitty.uicomponents.Section
 import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButton
+import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButtons
 import me.dizzykitty3.androidtoolkitty.utils.DateUtils
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 import me.dizzykitty3.androidtoolkitty.utils.StringUtils
@@ -111,8 +112,6 @@ private fun SystemShortcutsGroup(
     shortcuts: List<SystemShortcut>,
 ) {
     Section(title) {
-        shortcuts.forEach { shortcut ->
-            SystemShortcutButton(shortcut.shortcutType, shortcut.title)
-        }
+        SystemShortcutButtons(shortcuts)
     }
 }

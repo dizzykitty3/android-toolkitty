@@ -18,7 +18,7 @@ import me.dizzykitty3.androidtoolkitty.datastore.LocalSettingsViewModel
 import me.dizzykitty3.androidtoolkitty.ui.home.SystemShortcutsActivity
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseCard
 import me.dizzykitty3.androidtoolkitty.uicomponents.ItalicText
-import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButton
+import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButtons
 import me.dizzykitty3.androidtoolkitty.uicomponents.Tip
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 
@@ -47,11 +47,7 @@ fun SystemShortcuts() {
         if (shownShortcuts.isEmpty()) {
             Text(buildAnnotatedString { ItalicText(R.string.no_options_enabled) })
         } else {
-            shownShortcuts.forEach { shortcut ->
-                SystemShortcutButton(
-                    shortcut.shortcutType, shortcut.title
-                )
-            }
+            SystemShortcutButtons(shownShortcuts)
         }
     }
 }
