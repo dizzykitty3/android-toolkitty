@@ -6,12 +6,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,8 +39,6 @@ import me.dizzykitty3.androidtoolkitty.home.availableSystemShortcuts
 import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsActionButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
-import me.dizzykitty3.androidtoolkitty.uicomponents.LabelAndValueTextRow
-import me.dizzykitty3.androidtoolkitty.uicomponents.LabelText
 import me.dizzykitty3.androidtoolkitty.uicomponents.Section
 import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.SystemShortcutButtons
@@ -73,27 +77,16 @@ private fun SystemShortcutsComposable() {
     val shortcuts = availableSystemShortcuts().filterNot { it.shortcutType == S_ABOUT_PHONE }
 
     Section(R.string.device_info) {
-        Column(Modifier.fillMaxWidth()) {
-            LabelAndValueTextRow(R.string.manufacturer, StringUtils.manufacturer)
-            LabelAndValueTextRow(R.string.model, StringUtils.model)
-            LabelAndValueTextRow(R.string.device, StringUtils.device)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(0.4F)) {
-                    LabelText(R.string.os_version)
-                }
-                Row(Modifier.weight(0.6F)) {
-                    Box(Modifier.horizontalScroll(rememberScrollState())) {
-                        Text(
-                            text = StringUtils.osVersion, modifier = Modifier.clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                context.openScreen(AndroidVersionsActivity::class.java)
-                            }, color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-            LabelAndValueTextRow(R.string.locale, StringUtils.sysLocale)
-            LabelAndValueTextRow(R.string.time_zone, DateUtils.sysTimeZone)
+        DeviceInfoRow(R.string.manufacturer, StringUtils.manufacturer)
+        DeviceInfoRow(R.string.model, StringUtils.model)
+        DeviceInfoRow(R.string.device, StringUtils.device)
+        DeviceInfoRow(R.string.os_version, StringUtils.osVersion) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            context.openScreen(AndroidVersionsActivity::class.java)
+        }
+        DeviceInfoRow(R.string.locale, StringUtils.sysLocale)
+        DeviceInfoRow(R.string.time_zone, DateUtils.sysTimeZone)
+        Box(Modifier.padding(horizontal = 12.dp)) {
             SystemShortcutButton(S_ABOUT_PHONE, R.string.about_phone)
         }
     }
@@ -113,5 +106,33 @@ private fun SystemShortcutsGroup(
 ) {
     Section(title) {
         SystemShortcutButtons(shortcuts)
+    }
+}
+
+@Composable
+private fun DeviceInfoRow(@StringRes label: Int, value: String, onClick: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 12.dp, vertical = with(LocalDensity.current) { 6.sp.toDp() }),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (onClick != null) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.padding(start = 12.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }

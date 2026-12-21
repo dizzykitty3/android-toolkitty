@@ -8,9 +8,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,9 +29,6 @@ import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
-import me.dizzykitty3.androidtoolkitty.uicomponents.ScrollableBoldText
-import me.dizzykitty3.androidtoolkitty.uicomponents.ScrollableItalicText
-import me.dizzykitty3.androidtoolkitty.uicomponents.ScrollableText
 import me.dizzykitty3.androidtoolkitty.uicomponents.Section
 
 @AndroidEntryPoint
@@ -55,39 +63,48 @@ private fun LatestVersion() {
 
 @Composable
 private fun OlderReleases() {
-    Row(Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(0.4f)) {
-            androidVersions.drop(1).forEach { version -> VersionName(version) }
-            ScrollableText("...")
-        }
-
-        Column(Modifier.weight(0.6f)) {
-            androidVersions.drop(1).forEach { version ->
-                ScrollableItalicText("API ${version.api}, ${version.codename}")
-            }
-        }
-    }
+    androidVersions.drop(1).forEach { version -> VersionRow(version) }
+    Text(
+        text = "...",
+        modifier = Modifier.padding(horizontal = 12.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
 private fun VersionRow(version: AndroidVersion) {
-    Row(Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(0.4F)) {
-            VersionName(version)
+    val current = Build.VERSION.SDK_INT == version.api
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = if (current) colors.primaryContainer else colors.surfaceBright,
+        contentColor = if (current) colors.onPrimaryContainer else colors.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = with(LocalDensity.current) { 6.sp.toDp() }),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Android ${version.name}",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "API ${version.api} · ${version.codename}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (current) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                )
+            }
+            if (current) {
+                Icon(
+                    imageVector = Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
         }
-        Column(Modifier.weight(0.6F)) {
-            ScrollableItalicText("API ${version.api}, ${version.codename}")
-        }
-    }
-}
-
-@Composable
-private fun VersionName(version: AndroidVersion) {
-    val text = "Android ${version.name}"
-    if (Build.VERSION.SDK_INT == version.api) {
-        ScrollableBoldText(text)
-    } else {
-        ScrollableText(text)
     }
 }
 
