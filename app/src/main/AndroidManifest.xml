@@ -38,6 +38,7 @@
         </activity>
 
         <activity android:name=".ui.home.DateTimeActivity" />
+        <activity android:name=".ui.home.AppDetailsActivity" android:exported="false" />
         <activity android:name=".ui.home.AppsActivity" android:exported="false" />
         <activity android:name=".ui.home.VolumeActivity"></activity>
 

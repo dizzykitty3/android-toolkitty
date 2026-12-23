@@ -4,12 +4,10 @@ import android.app.AppOpsManager
 import android.app.usage.StorageStatsManager
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -26,12 +24,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.Icons
@@ -64,14 +57,12 @@ import kotlinx.coroutines.withContext
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.uicomponents.*
-import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.checkOnMarket
-import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.text.Collator
 import java.text.DateFormat
 import java.util.Date
 
-private data class InstalledApp(
+internal data class InstalledApp(
     val name: String,
     val info: ApplicationInfo,
     val version: String,
@@ -113,24 +104,29 @@ private suspend fun Context.readInstalledApps(useStorage: Boolean): List<Install
     val collator = Collator.getInstance()
     return packages.mapNotNull { pkg ->
         coroutineContext.ensureActive()
-        val info = pkg.applicationInfo ?: return@mapNotNull null
-        InstalledApp(
-            name = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault(pkg.packageName),
-            info = info,
-            version = pkg.versionName.orEmpty(),
-            versionCode = if (Build.VERSION.SDK_INT >= 28) pkg.longVersionCode else pkg.versionCode.toLong(),
-            installed = pkg.firstInstallTime,
-            updated = pkg.lastUpdateTime,
-            sizeBytes = if (useStorage && Build.VERSION.SDK_INT >= 26) {
-                queryAppStorage(info)
-            } else {
-                info.apkSize()
-            },
-        )
+        installedApp(pkg, useStorage)
     }.sortedWith { a, b ->
         val comparison = collator.compare(a.name, b.name)
         if (comparison == 0) a.packageName.compareTo(b.packageName) else comparison
     }
+}
+
+@Suppress("DEPRECATION")
+internal fun Context.installedApp(pkg: PackageInfo, useStorage: Boolean): InstalledApp? {
+    val info = pkg.applicationInfo ?: return null
+    return InstalledApp(
+        name = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault(pkg.packageName),
+        info = info,
+        version = pkg.versionName.orEmpty(),
+        versionCode = if (Build.VERSION.SDK_INT >= 28) pkg.longVersionCode else pkg.versionCode.toLong(),
+        installed = pkg.firstInstallTime,
+        updated = pkg.lastUpdateTime,
+        sizeBytes = if (useStorage && Build.VERSION.SDK_INT >= 26) {
+            queryAppStorage(info)
+        } else {
+            info.apkSize()
+        },
+    )
 }
 
 @RequiresApi(26)
@@ -142,7 +138,7 @@ private fun Context.queryAppStorage(info: ApplicationInfo): Long? = runCatching 
 }.getOrNull()
 
 @Suppress("DEPRECATION")
-private fun Context.hasUsageAccess(): Boolean {
+internal fun Context.hasUsageAccess(): Boolean {
     val appOps = getSystemService<AppOpsManager>() ?: return false
     return appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName) ==
         AppOpsManager.MODE_ALLOWED
@@ -186,7 +182,6 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
     var sortMenuOpen by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     LaunchedEffect(sort, filter, query) { listState.scrollToItem(0) }
-    var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(lifecycle, reload) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -299,7 +294,12 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             items(visible, key = { it.packageName }) { app ->
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceBright) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { selectedPackage = app.packageName }.padding(16.dp),
+                        Modifier.fillMaxWidth().clickable {
+                            context.startActivity(
+                                Intent(context, AppDetailsActivity::class.java)
+                                    .putExtra(Intent.EXTRA_PACKAGE_NAME, app.packageName)
+                            )
+                        }.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -335,9 +335,6 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
             }
             item { BottomPadding() }
         }
-    }
-    apps?.firstOrNull { it.packageName == selectedPackage }?.let { app ->
-        AppDetails(app, usesStorage, useGooglePlay = preferences.useGooglePlay) { selectedPackage = null }
     }
 }
 
@@ -383,7 +380,7 @@ private fun appSortDetail(app: InstalledApp, sort: AppSort): String? {
 }
 
 @Composable
-private fun AppIcon(app: InstalledApp) {
+internal fun AppIcon(app: InstalledApp) {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(null, app.packageName, app.updated) {
         value = withContext(Dispatchers.IO) {
@@ -393,140 +390,4 @@ private fun AppIcon(app: InstalledApp) {
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         bitmap?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxSize()) }
     }
-}
-
-private fun Context.readCompileSdk(info: ApplicationInfo): Int? {
-    if (Build.VERSION.SDK_INT >= 31) {
-        info.compileSdkVersion.takeIf { it > 0 }?.let { return it }
-    }
-    return runCatching {
-        packageManager.getResourcesForApplication(info).assets
-            .openXmlResourceParser("AndroidManifest.xml").use { manifest ->
-                while (manifest.next() != XmlPullParser.END_DOCUMENT) {
-                    if (manifest.eventType == XmlPullParser.START_TAG && manifest.name == "manifest") {
-                        val sdk = manifest.getAttributeIntValue(
-                            "http://schemas.android.com/apk/res/android", "compileSdkVersion", 0,
-                        )
-                        return@runCatching sdk.takeIf { it > 0 }
-                            ?: manifest.getAttributeIntValue(null, "platformBuildVersionCode", 0)
-                                .takeIf { it > 0 }
-                    }
-                }
-                null
-            }
-    }.getOrNull()
-}
-
-@Composable
-private fun AppDetails(app: InstalledApp, usesStorage: Boolean, useGooglePlay: Boolean, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val unknown = stringResource(R.string.apps_unavailable)
-    val compileSdk by produceState<Int?>(null, app.packageName, app.updated) {
-        value = withContext(Dispatchers.IO) { context.readCompileSdk(app.info) }
-    }
-    val size = app.sizeBytes?.let { Formatter.formatFileSize(context, it) } ?: unknown
-    fun date(time: Long): String =
-        if (time > 0) DateFormat.getDateTimeInstance().format(Date(time)) else unknown
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppIcon(app)
-                Text(
-                    app.name,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                )
-            }
-        },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SelectionContainer {
-                        Text(
-                            app.packageName,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            softWrap = true,
-                        )
-                    }
-                    TextButton(onClick = {
-                        context.getSystemService<ClipboardManager>()?.setPrimaryClip(
-                            ClipData.newPlainText("Package name", app.packageName)
-                        )
-                    }) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.apps_copy_package))
-                    }
-                }
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.apps_version, app.version.ifBlank { unknown }, app.versionCode))
-                            Text(stringResource(R.string.apps_target_sdk, app.info.targetSdkVersion))
-                            Text(stringResource(R.string.apps_compile_sdk, compileSdk?.toString() ?: unknown))
-                        }
-                        HorizontalDivider()
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.apps_installed, date(app.installed)))
-                            Text(stringResource(R.string.apps_updated, date(app.updated)))
-                        }
-                        HorizontalDivider()
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(if (usesStorage) R.string.apps_storage_size else R.string.apps_apk_size, size))
-                            Text(
-                                stringResource(if (usesStorage) R.string.apps_storage_size_note else R.string.apps_size_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        shapes = ButtonDefaults.shapes(),
-                        onClick = {
-                            try {
-                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    Uri.fromParts("package", app.packageName, null)))
-                            } catch (_: android.content.ActivityNotFoundException) {
-                                Toast.makeText(context, R.string.apps_details_unavailable, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.apps_system_details))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Icon(Icons.Outlined.ArrowOutward, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    }
-                    FilledTonalButton(
-                        shapes = ButtonDefaults.shapes(),
-                        onClick = {
-                            context.checkOnMarket(app.packageName, isGooglePlay = useGooglePlay)
-                        },
-                    ) {
-                        Text(stringResource(
-                            if (useGooglePlay) R.string.open_on_google_play else R.string.open_on_other_markets
-                        ))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Icon(Icons.Outlined.ArrowOutward, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
-    )
 }

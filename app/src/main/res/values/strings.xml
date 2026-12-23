@@ -294,6 +294,9 @@
     <string name="bluetooth_status_off">OFF</string>
     <string name="bluetooth_status_on">ON</string>
     <string name="bluetooth_status_connected">Connected</string>
+    <string name="apps_details_title">App details</string>
+    <string name="apps_launch">Launch app</string>
+    <string name="apps_launch_unavailable">Could not launch this app.</string>
     <string name="apps_title">Apps</string>
     <string name="apps_installed_apps">Installed apps</string>
     <string name="apps_search">Search name or package</string>
@@ -312,6 +315,7 @@
     <string name="apps_updated">Updated: %1$s</string>
     <string name="apps_apk_size">APK size: %1$s</string>
     <string name="apps_size_note">Includes base and split APKs. App data and cache are excluded.</string>
+    <string name="apps_package_copied">Package name copied</string>
     <string name="apps_copy_package">Copy package name</string>
     <string name="apps_system_details">App info</string>
     <string name="apps_details_unavailable">App info is unavailable on this device.</string>
