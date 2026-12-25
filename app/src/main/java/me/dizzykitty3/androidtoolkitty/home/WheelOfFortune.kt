@@ -34,7 +34,7 @@ import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -236,7 +236,7 @@ fun WheelOfFortuneContent(withEditableList: Boolean = false) {
 
         val haptic = LocalHapticFeedback.current
 
-        OutlinedButton(
+        FilledTonalButton(
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 if (items.isNotEmpty() && !isSpinning) {
