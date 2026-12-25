@@ -14,6 +14,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.material3.TextButton
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openAppDetailSettings
+import me.dizzykitty3.androidtoolkitty.uicomponents.SpacerPadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.RowDivider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
@@ -62,6 +63,7 @@ fun Apps() {
             }) { Text(stringResource(R.string.apps_installed_apps)) }
         } else {
             Text(stringResource(R.string.apps_permission_explanation))
+            SpacerPadding()
             FilledTonalButton(onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 requestCount++
@@ -73,6 +75,7 @@ fun Apps() {
             if (requestCount >= MANUAL_PERMISSION_HINT_THRESHOLD) {
                 RowDivider()
                 Text(stringResource(R.string.apps_permission_settings_hint))
+                SpacerPadding()
                 TextButton(onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     context.openAppDetailSettings()

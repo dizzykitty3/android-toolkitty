@@ -137,6 +137,7 @@ private fun AppDetails(app: InstalledApp, usesStorage: Boolean, useGooglePlay: B
                     softWrap = true,
                 )
             }
+            SpacerPadding()
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

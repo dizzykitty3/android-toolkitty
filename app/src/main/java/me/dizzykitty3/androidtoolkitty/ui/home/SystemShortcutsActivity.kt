@@ -36,6 +36,7 @@ import me.dizzykitty3.androidtoolkitty.datastore.SettingsViewModel
 import me.dizzykitty3.androidtoolkitty.home.SystemShortcut
 import me.dizzykitty3.androidtoolkitty.home.SystemShortcutCategory
 import me.dizzykitty3.androidtoolkitty.home.availableSystemShortcuts
+import me.dizzykitty3.androidtoolkitty.uicomponents.SpacerPadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsActionButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.BaseScreen
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
@@ -86,6 +87,7 @@ private fun SystemShortcutsComposable() {
         }
         DeviceInfoRow(R.string.locale, StringUtils.sysLocale)
         DeviceInfoRow(R.string.time_zone, DateUtils.sysTimeZone)
+        SpacerPadding()
         Box(Modifier.padding(horizontal = 12.dp)) {
             SystemShortcutButton(S_ABOUT_PHONE, R.string.about_phone)
         }

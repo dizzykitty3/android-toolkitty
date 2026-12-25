@@ -91,6 +91,7 @@ fun BluetoothDevice() {
         } else {
             Column {
                 Text(stringResource(R.string.bluetooth_connect))
+                SpacerPadding()
                 Button(onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     clickCount++
@@ -137,6 +138,7 @@ private fun ManuallyGrant() {
     val haptic = LocalHapticFeedback.current
 
     Text(stringResource(R.string.missed_sys_popup))
+    SpacerPadding()
     TextButton({
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         view.context.openAppDetailSettings()

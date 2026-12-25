@@ -283,6 +283,7 @@ private fun InstalledAppsScreen(vm: SettingsViewModel) {
         LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (failed) item {
                 Text(stringResource(R.string.apps_load_failed))
+                SpacerPadding()
                 FilledTonalButton(onClick = { reload++ }) { Text(stringResource(R.string.apps_retry)) }
             }
             if (apps == null && !failed) item {
@@ -349,6 +350,7 @@ private fun UsageAccessTip(onDismiss: () -> Unit) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.apps_storage_tip))
+                SpacerPadding()
                 TextButton(onClick = {
                     try {
                         context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
