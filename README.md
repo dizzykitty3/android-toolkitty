@@ -1,6 +1,6 @@
 # Android ToolKitty
 
-A minimalist, hobby-driven toolkit app designed for Android developers.
+A minimalist, hobby-driven toolkit app designed for Android developers. Supports Android 7.0–17 (API levels 24–37).
 
 ## Screenshots
 
