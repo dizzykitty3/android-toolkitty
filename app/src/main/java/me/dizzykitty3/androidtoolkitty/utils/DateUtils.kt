@@ -32,8 +32,8 @@ object DateUtils {
         return (elapsed / total).coerceIn(0.0, 1.0).toFloat()
     }
 
-    fun Float.toProgress(happyNewYear: String): String =
-        if (this == 0f) {
+    fun Float.toProgress(happyNewYear: String, date: LocalDate = LocalDate.now()): String =
+        if (date.dayOfYear == 1) {
             happyNewYear
         } else {
             (this * 100).toString().take(4).plus("%")

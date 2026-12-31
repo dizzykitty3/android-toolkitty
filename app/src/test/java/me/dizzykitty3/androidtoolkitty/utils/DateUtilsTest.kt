@@ -16,9 +16,14 @@ class DateUtilsTest {
 
     @Test
     fun toProgress_formatsNewYearAndPercentageValues() {
-        assertEquals("Happy New Year", 0f.toProgress("Happy New Year"))
-        assertEquals("12.3%", 0.1234f.toProgress("Happy New Year"))
-        assertEquals("99.9%", 0.999f.toProgress("Happy New Year"))
+        val newYear = LocalDate.of(2027, 1, 1)
+        val greeting = "Happy new year!"
+        assertEquals("99.9%", 0.999f.toProgress(greeting, newYear.minusDays(1)))
+        assertEquals(greeting, 0f.toProgress(greeting, newYear))
+        val lateEvening = newYear.atTime(LocalTime.MAX).atZone(ZoneId.of("Asia/Tokyo"))
+        assertEquals(greeting, DateUtils.yearProgress(lateEvening).toProgress(greeting, newYear))
+        assertEquals("0.27%", (1f / 365f).toProgress(greeting, newYear.plusDays(1)))
+        assertEquals("12.3%", 0.1234f.toProgress(greeting, newYear.plusDays(45)))
     }
 
     @Test
