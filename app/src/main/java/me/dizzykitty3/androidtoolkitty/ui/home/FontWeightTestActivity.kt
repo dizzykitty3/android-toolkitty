@@ -4,14 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,27 +120,10 @@ private fun FontFamilyTest() {
             overflow = TextOverflow.Clip,
             maxLines = 1
         )
-    }
-    if (showCJK) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-        ) {
-            Row {
-                Text(
-                    stringResource(R.string.j_sentence),
-                    fontFamily = FontFamily.SansSerif
-                )
-                Text(" (SansSerif)")
-            }
-            Row {
-                Text(
-                    stringResource(R.string.j_sentence),
-                    fontFamily = FontFamily.Serif
-                )
-                Text(" (Serif)")
-            }
+        if (showCJK) {
+            val sentence = stringResource(R.string.j_sentence)
+            Text("$sentence (SansSerif)", fontFamily = FontFamily.SansSerif)
+            Text("$sentence (Serif)", fontFamily = FontFamily.Serif)
         }
     }
 }
