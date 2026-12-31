@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -116,7 +117,10 @@ private fun DeviceInfoRow(@StringRes label: Int, value: String, onClick: (() -> 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick)
+                else Modifier
+            )
             .padding(horizontal = 12.dp, vertical = with(LocalDensity.current) { 6.sp.toDp() }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
