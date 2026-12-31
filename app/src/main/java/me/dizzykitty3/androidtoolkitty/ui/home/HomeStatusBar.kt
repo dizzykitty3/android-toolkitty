@@ -5,10 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothProfile
 import android.os.Build
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.mutableStateOf
 import me.dizzykitty3.androidtoolkitty.utils.bluetoothAdapter
 import me.dizzykitty3.androidtoolkitty.utils.PermissionUtils.noBluetoothPermission
@@ -39,7 +36,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +50,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
-import kotlinx.coroutines.awaitCancellation
 import me.dizzykitty3.androidtoolkitty.R
 import me.dizzykitty3.androidtoolkitty.S_BATTERY
 import me.dizzykitty3.androidtoolkitty.S_BLUETOOTH
@@ -72,16 +67,15 @@ fun HomeStatusBar(isTablet: Boolean = false) {
     val context = LocalContext.current
     var batteryLevel by remember { mutableIntStateOf(context.batteryLevel()) }
 
-    LaunchedEffect(context) {
+    LifecycleResumeEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 batteryLevel = context.batteryLevel()
             }
         }
+        // Registering delivers the latest sticky battery broadcast on every resume.
         context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        try {
-            awaitCancellation()
-        } finally {
+        onPauseOrDispose {
             context.unregisterReceiver(receiver)
         }
     }
@@ -140,13 +134,13 @@ private fun NetworkState() {
     val context = LocalContext.current
     var networkState by remember { mutableIntStateOf(context.networkState()) }
 
-    LaunchedEffect(context) {
+    LifecycleResumeEffect(context) {
         fun refreshNetworkState() {
             networkState = context.networkState()
         }
 
         val connectivityManager = context.getSystemService<ConnectivityManager>()
-            ?: return@LaunchedEffect
+
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 Timber.d("Network onAvailable: $network")
@@ -155,7 +149,7 @@ private fun NetworkState() {
 
             override fun onLost(network: Network) {
                 Timber.d("Network onLost: $network")
-                networkState = NetworkUtil.STATE_CODE_OFFLINE
+                refreshNetworkState()
             }
 
             override fun onCapabilitiesChanged(
@@ -166,11 +160,10 @@ private fun NetworkState() {
                 refreshNetworkState()
             }
         }
-        connectivityManager.registerDefaultNetworkCallback(callback)
-        try {
-            awaitCancellation()
-        } finally {
-            connectivityManager.unregisterNetworkCallback(callback)
+        connectivityManager?.registerDefaultNetworkCallback(callback)
+        refreshNetworkState()
+        onPauseOrDispose {
+            connectivityManager?.unregisterNetworkCallback(callback)
         }
     }
 
@@ -236,11 +229,10 @@ private fun Context.contextGattConnected(): Boolean {
 @Composable
 private fun BluetoothState() {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val haptic = LocalHapticFeedback.current
     var status by remember(context) { mutableStateOf(context.bluetoothStatus()) }
 
-    DisposableEffect(context, lifecycleOwner) {
+    LifecycleResumeEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 status = context.bluetoothStatus()
@@ -255,13 +247,9 @@ private fun BluetoothState() {
             addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) status = context.bluetoothStatus()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
+        status = context.bluetoothStatus()
+        onPauseOrDispose {
             context.unregisterReceiver(receiver)
-            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
     if (status == BluetoothStatus.UNKNOWN) return
