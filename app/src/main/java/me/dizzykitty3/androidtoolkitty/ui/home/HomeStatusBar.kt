@@ -20,9 +20,9 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import kotlinx.coroutines.awaitCancellation
 import me.dizzykitty3.androidtoolkitty.R
@@ -99,7 +100,6 @@ fun HomeStatusBar(isTablet: Boolean = false) {
             }
         )
         SpacerPadding()
-        SpacerPadding()
         NetworkState()
         BluetoothState()
 
@@ -115,11 +115,13 @@ private fun StatusChip(
     onClick: () -> Unit,
 ) {
     Surface(
+        onClick = onClick,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Row(
-            modifier = Modifier.clickable(onClick = onClick),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -264,7 +266,6 @@ private fun BluetoothState() {
     }
     if (status == BluetoothStatus.UNKNOWN) return
 
-    SpacerPadding()
     SpacerPadding()
     val (icon, label) = when (status) {
         BluetoothStatus.OFF -> Icons.Outlined.BluetoothDisabled to R.string.bluetooth_status_off

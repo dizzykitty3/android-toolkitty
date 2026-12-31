@@ -16,10 +16,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
@@ -54,6 +52,7 @@ import me.dizzykitty3.androidtoolkitty.ui.settings.SettingsActivity
 import me.dizzykitty3.androidtoolkitty.uicomponents.BottomPadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.SectionSpacePadding
 import me.dizzykitty3.androidtoolkitty.uicomponents.DevBuildTip
+import me.dizzykitty3.androidtoolkitty.uicomponents.SettingsActionButton
 import me.dizzykitty3.androidtoolkitty.uicomponents.TopPadding
 import me.dizzykitty3.androidtoolkitty.utils.IntentUtils.openScreen
 
@@ -178,27 +177,11 @@ private fun TabletLayout(viewModel: SettingsViewModel, gridState: LazyStaggeredG
 
 @Composable
 private fun TopBar(isTablet: Boolean = false) {
+    val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1F)) { HomeStatusBar(isTablet) }
-        SettingsButton()
-    }
-}
-
-@Composable
-private fun SettingsButton() {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
-
-    IconButton(
-        shapes = IconButtonDefaults.shapes(),
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            context.openScreen(SettingsActivity::class.java)
-        }) {
-        Icon(
-            imageVector = Icons.Default.Settings,
-            contentDescription = stringResource(R.string.settings),
-            tint = MaterialTheme.colorScheme.primary
-        )
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            SettingsActionButton { context.openScreen(SettingsActivity::class.java) }
+        }
     }
 }
